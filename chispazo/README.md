@@ -25,3 +25,12 @@ Tope diario de peticiones: variable `IA_LIMITE_DIA` (150 por defecto).
 - `npm start` · `npm test` · prueba de punta a punta: `node tests/e2e.js` (con el servidor encendido).
 - Sin dependencias. `public/` es el juego (web instalable), `server/` el servidor local y la IA.
 - Fase 2 (multijugador): ver `../replica/chispazo/PLAN.md`.
+
+## Enlace provisional y privado en tu VPS de Hostinger
+En hPanel › VPS › **Terminal del navegador**, pega esta línea y pulsa Intro:
+```
+apt-get update -qq && apt-get install -y -qq git && rm -rf /root/chispazo-src && git clone -q --depth 1 -b claude/dreamy-edison-m7rwww https://github.com/josejosephro/yusse /root/chispazo-src && bash /root/chispazo-src/chispazo/deploy/publicar.sh
+```
+Al terminar muestra el enlace (`https://srvXXXX.hstgr.cloud/chispazo-xxxxxx/`), el usuario y la contraseña
+(también guardados en `/root/chispazo-acceso.txt`). Repetirla actualiza el juego sin cambiar el enlace.
+Quitarlo: `bash /opt/chispazo/deploy/quitar.sh`.

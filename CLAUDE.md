@@ -34,7 +34,7 @@ Con el repo en público, pegar como root en hPanel › VPS › Terminal del nave
 
 ## Estado (20-12-2026)
 - Plan aprobado (`replica/chispazo/PLAN.md`), **con IA**. Hecho: modo **Solo** completo en `chispazo/`. Probado en local.
-- Publicación: **solo en local** (decisión del usuario). No se toca la VPS.
+- Publicación: local, y además **enlace provisional y privado** en la VPS (subcarpeta secreta + usuario y contraseña) con `chispazo/deploy/publicar.sh` desde la Terminal del navegador de hPanel (comando en `chispazo/README.md`). Acceso guardado en `/root/chispazo-acceso.txt`. Quitar: `bash /opt/chispazo/deploy/quitar.sh`.
 - Fase 2 pendiente: Todos contra todos, Equipos y Presencial (salas en tiempo real en el mismo servidor Node, y detección de personas en la cámara).
 
 ## Cómo se arranca
