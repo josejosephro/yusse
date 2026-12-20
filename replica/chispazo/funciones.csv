@@ -1,0 +1,27 @@
+funcion,zona,prioridad,original,clon,notas
+Ver el entorno real con la cámara como arena,partida,imprescindible,si,si,cámara trasera de fondo
+Apuntar moviendo el móvil (sensores) sin joystick,partida,imprescindible,si,si,mira fija en el centro
+Botón de disparo en pantalla,partida,imprescindible,si,si,
+Funciona sin internet,general,imprescindible,si,si,web instalable con modo sin conexión
+Gratis y sin anuncios,general,imprescindible,si,si,
+Modo Solo contra drones,modos,imprescindible,si,si,campaña de 24 misiones
+Granadas,partida,importante,si,si,
+Cohetes,partida,importante,si,si,
+Cegadora,partida,importante,si,si,aturde a los que tienes delante
+Muchas armas (~20),arsenal,importante,si,si,21 armas
+Taller para mejorar armas,arsenal,importante,si,si,4 mejoras x 3 niveles
+Vida y recarga de munición,partida,importante,si,si,más escudo que se recarga
+Modo Todos contra todos,modos,importante,si,no,fase 2 (visible como Muy pronto)
+Modo Equipos,modos,importante,si,no,fase 2 (visible como Muy pronto)
+Multijugador presencial cerca,modos,importante,si,no,fase 2
+Funciona en iPhone y Android,general,importante,si,si,es web: cualquier navegador moderno
+Campaña solo con jefes,modos,mejora,no,si,pedido en reseñas
+Mirilla con zoom,partida,mejora,no,si,pedido en reseñas
+Armas automáticas,arsenal,mejora,no,si,pedido en reseñas
+Modo zurdo,ajustes,mejora,no,si,
+Modo sin cámara,ajustes,mejora,no,si,
+Misión del día con IA,modos,mejora,no,si,
+Entrenador con IA tras la partida,resultado,mejora,no,si,
+Locutor con IA,partida,mejora,no,si,
+Radar y flechas a enemigos fuera de pantalla,partida,mejora,no,si,
+Récords y estadísticas,records,mejora,no,si,

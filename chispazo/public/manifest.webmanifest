@@ -1,0 +1,17 @@
+{
+  "name": "CHISPAZO · La arena eres tú",
+  "short_name": "CHISPAZO",
+  "description": "Láser tag con la cámara del móvil.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#15121C",
+  "theme_color": "#15121C",
+  "lang": "es",
+  "icons": [
+    { "src": "img/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

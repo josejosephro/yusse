@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>CHISPAZO · La arena eres tú</title>
+  <meta name="description" content="Láser tag con la cámara del móvil. Apunta moviendo el teléfono y fríe a los Mosquitrones.">
+  <meta name="theme-color" content="#15121C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icono-192.png">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <!-- 1 · Arranque -->
+  <section id="arranque" class="pantalla activa">
+    <div class="arranque-centro">
+      <div class="logo-grande" aria-hidden="true"></div>
+      <h1 class="marca">CHISPAZO</h1>
+      <p class="lema">La arena eres tú</p>
+      <button class="btn btn-principal" id="btn-entrar">Entrar</button>
+    </div>
+    <p class="pie">Láser tag con la cámara del móvil · Sin pistolas, sin chalecos</p>
+  </section>
+
+  <!-- 2 · Inicio -->
+  <section id="inicio" class="pantalla">
+    <header class="barra">
+      <button class="perfil-chip" id="btn-alias" aria-label="Cambiar alias">
+        <span class="avatar">⚡</span>
+        <span><b id="ini-alias">—</b><small id="ini-nivel">Nivel 1</small></span>
+      </button>
+      <span class="voltios" id="ini-voltios">0</span>
+    </header>
+    <div class="nivel-barra"><span id="ini-xp"></span></div>
+    <div class="inicio-centro">
+      <div class="logo-medio" aria-hidden="true"></div>
+      <h1 class="marca">CHISPAZO</h1>
+      <button class="btn btn-jugar" id="btn-jugar">JUGAR</button>
+      <p class="sub" id="ini-progreso"></p>
+    </div>
+    <nav class="menu-abajo">
+      <button data-ir="arsenal"><span>🔧</span>Taller</button>
+      <button data-ir="records"><span>🏆</span>Récords</button>
+      <button data-ir="ajustes"><span>⚙️</span>Ajustes</button>
+    </nav>
+  </section>
+
+  <!-- 3 · Modos -->
+  <section id="modos" class="pantalla">
+    <header class="barra"><button class="volver" data-ir="inicio">‹</button><h2>Elige modo</h2><span></span></header>
+    <div class="lista-modos">
+      <button class="modo activo" data-ir="campana">
+        <span class="modo-ico">🎯</span>
+        <span><b>Solo</b><small>Tú contra los Mosquitrones. Campaña, jefes y misión del día.</small></span>
+      </button>
+      <div class="modo bloqueado">
+        <span class="modo-ico">💥</span>
+        <span><b>Todos contra todos</b><small>Hasta 4 amigos en el mismo sitio. Cada uno a lo suyo.</small></span>
+        <em class="sello">Muy pronto</em>
+      </div>
+      <div class="modo bloqueado">
+        <span class="modo-ico">🤝</span>
+        <span><b>Equipos</b><small>Ámbar contra Magenta, 3 contra 3.</small></span>
+        <em class="sello">Muy pronto</em>
+      </div>
+      <div class="modo bloqueado">
+        <span class="modo-ico">📍</span>
+        <span><b>Presencial en grupo</b><small>Crea una sala, comparte el código y a jugar en el parque.</small></span>
+        <em class="sello">Muy pronto</em>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Campaña -->
+  <section id="campana" class="pantalla">
+    <header class="barra"><button class="volver" data-ir="modos">‹</button><h2>Campaña</h2><span class="estrellas-total" id="camp-estrellas"></span></header>
+    <div class="scroll">
+      <div class="diaria" id="diaria"></div>
+      <div id="zonas"></div>
+    </div>
+  </section>
+
+  <!-- 5 · Permisos y calibrado -->
+  <section id="permisos" class="pantalla">
+    <header class="barra"><button class="volver" id="perm-volver">‹</button><h2 id="perm-titulo">Misión</h2><span></span></header>
+    <div class="scroll">
+      <div class="brief" id="perm-brief"></div>
+      <div class="tarjeta">
+        <h3>Antes de empezar</h3>
+        <ol class="pasos">
+          <li id="paso-camara"><b>Cámara:</b> para ver tu entorno como arena. No se graba nada.</li>
+          <li id="paso-sensores"><b>Movimiento:</b> para apuntar moviendo el móvil.</li>
+          <li><b>Espacio:</b> busca un sitio despejado. Vas a girar sobre ti.</li>
+        </ol>
+        <p class="nota" id="perm-nota"></p>
+      </div>
+      <div class="tarjeta arma-elegida" id="perm-arma"></div>
+      <button class="btn btn-principal ancho" id="btn-listo">Activar y calibrar</button>
+      <button class="btn btn-sec ancho" id="btn-sin-camara">Jugar sin cámara</button>
+    </div>
+  </section>
+
+  <!-- 6 · Partida -->
+  <section id="partida" class="pantalla">
+    <video id="video" playsinline muted></video>
+    <canvas id="lienzo"></canvas>
+    <div class="hud">
+      <div class="hud-arriba">
+        <div class="hud-vida">
+          <div class="barra-v escudo"><i id="hud-escudo"></i></div>
+          <div class="barra-v vida"><i id="hud-vida"></i></div>
+        </div>
+        <div class="hud-centro">
+          <b id="hud-puntos">0</b>
+          <small id="hud-objetivo"></small>
+          <span class="multi" id="hud-multi"></span>
+        </div>
+        <canvas id="radar" width="160" height="160"></canvas>
+      </div>
+      <div class="hud-jefe" id="hud-jefe" hidden><b id="hud-jefe-nombre"></b><div class="barra-v jefe"><i id="hud-jefe-vida"></i></div></div>
+      <div class="aviso" id="aviso"></div>
+      <div class="locutor" id="locutor"></div>
+      <div class="calibrar" id="calibrar">
+        <div class="flecha-cal">⬆</div>
+        <p>Ponte de pie, sujeta el móvil delante de ti y mira al frente.</p>
+        <button class="btn btn-principal" id="btn-calibrar">¡Listo! Empezar</button>
+      </div>
+      <button class="hud-pausa" id="btn-pausa" aria-label="Pausa">❚❚</button>
+      <div class="hud-abajo" id="hud-abajo">
+        <div class="hud-arma">
+          <b id="hud-arma-nombre"></b>
+          <span id="hud-municion">0 / 0</span>
+          <button class="mini" id="btn-recargar">Recargar</button>
+        </div>
+        <div class="hud-equipo">
+          <button class="eq" data-eq="granada"><span>💣</span><i></i></button>
+          <button class="eq" data-eq="cohete"><span>🚀</span><i></i></button>
+          <button class="eq" data-eq="cegadora"><span>✨</span><i></i></button>
+        </div>
+        <div class="hud-gatillos">
+          <button class="btn-zoom" id="btn-zoom" aria-label="Mirilla">🔍</button>
+          <button class="btn-fuego" id="btn-fuego" aria-label="Disparar">⚡</button>
+        </div>
+      </div>
+    </div>
+    <div class="capa" id="pausa" hidden>
+      <div class="caja">
+        <h2>Pausa</h2>
+        <button class="btn btn-principal ancho" id="btn-seguir">Seguir</button>
+        <button class="btn btn-sec ancho" id="btn-recalibrar">Recalibrar</button>
+        <button class="btn btn-sec ancho" id="btn-salir">Salir de la misión</button>
+        <p class="nota">Teclado: flechas o WASD para girar, espacio dispara, R recarga, Z mirilla, 1-2-3 equipo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · Resultado -->
+  <section id="resultado" class="pantalla">
+    <div class="scroll centro">
+      <h1 class="res-titulo" id="res-titulo"></h1>
+      <div class="res-estrellas" id="res-estrellas"></div>
+      <div class="res-datos" id="res-datos"></div>
+      <div class="tarjeta entrenador">
+        <h3>🎙️ Tu entrenador <small id="ent-fuente"></small></h3>
+        <p id="ent-texto" class="cargando">Analizando tu partida…</p>
+      </div>
+      <div class="res-recompensa" id="res-recompensa"></div>
+      <button class="btn btn-principal ancho" id="btn-otra">Otra vez</button>
+      <button class="btn btn-sec ancho" id="btn-siguiente" hidden>Siguiente misión</button>
+      <button class="btn btn-sec ancho" data-ir="campana">Volver a la campaña</button>
+    </div>
+  </section>
+
+  <!-- 9 · Taller -->
+  <section id="arsenal" class="pantalla">
+    <header class="barra"><button class="volver" data-ir="inicio">‹</button><h2>Taller</h2><span class="voltios" id="ars-voltios">0</span></header>
+    <div class="pestanas">
+      <button class="pest activa" data-pest="armas">Armas</button>
+      <button class="pest" data-pest="equipo">Equipo</button>
+    </div>
+    <div class="scroll" id="ars-lista"></div>
+  </section>
+
+  <!-- 10 · Récords -->
+  <section id="records" class="pantalla">
+    <header class="barra"><button class="volver" data-ir="inicio">‹</button><h2>Récords</h2><span></span></header>
+    <div class="scroll" id="rec-lista"></div>
+  </section>
+
+  <!-- 11 · Ajustes -->
+  <section id="ajustes" class="pantalla">
+    <header class="barra"><button class="volver" data-ir="inicio">‹</button><h2>Ajustes</h2><span></span></header>
+    <div class="scroll">
+      <div class="tarjeta ajustes">
+        <label>Sensibilidad al arrastrar <input type="range" min="0.4" max="2.5" step="0.1" data-aj="sensibilidad"></label>
+        <label>Suavizado de la mira <input type="range" min="0" max="0.8" step="0.05" data-aj="suavizado"></label>
+        <label>Volumen <input type="range" min="0" max="1" step="0.05" data-aj="volumen"></label>
+        <label class="interruptor">Modo zurdo (botón de disparo a la izquierda) <input type="checkbox" data-aj="zurdo"></label>
+        <label class="interruptor">Vibración <input type="checkbox" data-aj="vibracion"></label>
+        <label class="interruptor">Frases del locutor <input type="checkbox" data-aj="locutor"></label>
+        <label class="interruptor">Modo sin cámara (fondo virtual) <input type="checkbox" data-aj="sinCamara"></label>
+      </div>
+      <div class="tarjeta">
+        <h3>Inteligencia artificial</h3>
+        <p id="aj-ia" class="nota">Comprobando…</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Instalar en el móvil</h3>
+        <p class="nota">En el navegador, abre el menú y pulsa «Añadir a pantalla de inicio». Funciona sin conexión.</p>
+      </div>
+      <button class="btn btn-peligro ancho" id="btn-borrar">Borrar mi progreso</button>
+      <p class="nota centro">CHISPAZO · versión 1.0</p>
+    </div>
+  </section>
+
+  <!-- Ventana de alias -->
+  <div class="capa" id="modal-alias" hidden>
+    <div class="caja">
+      <h2>¿Cómo te llaman?</h2>
+      <input id="in-alias" maxlength="18" autocomplete="off">
+      <button class="btn btn-principal ancho" id="btn-alias-ok">Guardar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

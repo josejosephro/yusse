@@ -3,3 +3,4 @@ secret/
 node_modules/
 app/data/
 *.zip
+chispazo/data/

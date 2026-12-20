@@ -27,3 +27,18 @@ Con el repo en público, pegar como root en hPanel › VPS › Terminal del nave
 5. Candado: `certbot --nginx -d HOST --non-interactive --agree-tos --register-unsafely-without-email --redirect`.
 6. IA: `instalar-ia.sh yusse` (script de la skill). Después el usuario ejecuta `conectar-ia` e inicia sesión. Comprobar `sudo -u yusse claude auth status`.
 7. Verificar: `curl -I https://HOST/` debe dar 200, `/api/health` debe responder `"ai":true`, y una subida real debe completarse (transcripción local).
+
+---
+
+# CHISPAZO — runbook (juego de láser tag con la cámara del móvil)
+
+## Estado (20-12-2026)
+- Plan aprobado (`replica/chispazo/PLAN.md`), **con IA**. Hecho: modo **Solo** completo en `chispazo/`. Probado en local.
+- Publicación: **solo en local** (decisión del usuario). No se toca la VPS.
+- Fase 2 pendiente: Todos contra todos, Equipos y Presencial (salas en tiempo real en el mismo servidor Node, y detección de personas en la cámara).
+
+## Cómo se arranca
+- Doble clic en `chispazo/ARRANCAR-CHISPAZO.cmd` / `.command`, o `npm start`: http://localhost:4321 y https://IP:4443 (certificado propio en `chispazo/data/`, para el móvil en la misma wifi).
+- IA: `CONECTAR-IA` (instala Claude Code y hace `claude auth login`). Sin IA el juego usa misiones, consejos y frases propios.
+- Pruebas: `npm test` y `node tests/e2e.js` con el servidor encendido (un bot juega 4 misiones).
+- Control de marca: `sweep.py chispazo --config replica/chispazo/marca.json`. Parecido: `parity.py replica/chispazo/funciones.csv` (84%; lo que falta son los modos de la fase 2).

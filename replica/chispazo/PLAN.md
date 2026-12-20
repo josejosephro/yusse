@@ -1,6 +1,6 @@
 # PLAN · «CHISPAZO» — láser tag con la cámara del móvil
 
-> Estado: **PENDIENTE DE TU OK** (20-12-2026). Nombre provisional: puedes cambiarlo.
+> Estado: **APROBADO** (20-12-2026) · con IA · construido en `chispazo/` y probado en local.
 
 ## 1. Qué hace y para quién
 Un juego de disparos para el móvil en el que **tu entorno real es la arena**: miras a través de la

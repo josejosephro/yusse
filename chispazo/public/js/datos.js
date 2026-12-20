@@ -1,0 +1,139 @@
+// CHISPAZO · datos del juego: armas, equipo especial, drones y campaña.
+// Todo es diseño propio: nombres, valores y misiones.
+
+export const MARCA = {
+  nombre: 'CHISPAZO',
+  lema: 'La arena eres tú',
+};
+
+// tipo: semi | rafaga | auto | escopeta | franco | explosiva | rayo | cadena | pulso
+export const ARMAS = [
+  { id: 'chispita', nombre: 'Chispita', tipo: 'semi', dano: 22, cadencia: 3.2, cargador: 12, recarga: 1.1, dispersion: 0.012, zoom: 1.6, precio: 0, nivel: 1, desc: 'La de toda la vida. Fiable y sin dramas.' },
+  { id: 'mechero', nombre: 'Mechero', tipo: 'semi', dano: 16, cadencia: 5, cargador: 18, recarga: 1.0, dispersion: 0.02, zoom: 1.5, precio: 150, nivel: 1, desc: 'Pequeña, rápida y pesada como un mosquito.' },
+  { id: 'grapadora', nombre: 'Grapadora', tipo: 'rafaga', dano: 18, cadencia: 9, cargador: 24, recarga: 1.4, dispersion: 0.015, zoom: 1.6, precio: 300, nivel: 1, desc: 'Tres grapas por apretón. Clac-clac-clac.' },
+  { id: 'trueno', nombre: 'Trueno', tipo: 'semi', dano: 55, cadencia: 1.6, cargador: 6, recarga: 1.6, dispersion: 0.008, zoom: 1.8, precio: 400, nivel: 2, desc: 'Revólver que suena como una tormenta en verano.' },
+  { id: 'zumbido', nombre: 'Zumbido', tipo: 'auto', dano: 12, cadencia: 11, cargador: 32, recarga: 1.5, dispersion: 0.03, zoom: 1.4, precio: 500, nivel: 2, desc: 'Automática. Mantén pulsado y que no pare.' },
+  { id: 'escupefuegos', nombre: 'Escupefuegos', tipo: 'escopeta', perdigones: 9, dano: 10, cadencia: 1.2, cargador: 6, recarga: 2.0, dispersion: 0.09, zoom: 1.2, precio: 600, nivel: 2, desc: 'Escopeta. De cerca no perdona.' },
+  { id: 'culebrilla', nombre: 'Culebrilla', tipo: 'auto', dano: 15, cadencia: 9, cargador: 30, recarga: 1.6, dispersion: 0.022, zoom: 1.6, precio: 800, nivel: 3, desc: 'Automática nerviosa que se cuela por todas partes.' },
+  { id: 'aguja', nombre: 'Aguja', tipo: 'franco', dano: 90, cadencia: 0.9, cargador: 5, recarga: 2.2, dispersion: 0.002, zoom: 4, precio: 900, nivel: 3, desc: 'Francotiradora. Con la mirilla, un pinchazo y fuera.' },
+  { id: 'tormenta', nombre: 'Tormenta', tipo: 'auto', dano: 20, cadencia: 8, cargador: 30, recarga: 1.8, dispersion: 0.018, zoom: 2.0, precio: 1200, nivel: 4, desc: 'Fusil automático con buena mirilla.' },
+  { id: 'portazo', nombre: 'Portazo', tipo: 'escopeta', perdigones: 8, dano: 14, cadencia: 2.0, cargador: 2, recarga: 1.6, dispersion: 0.07, zoom: 1.2, precio: 1500, nivel: 4, desc: 'Dos cañones, dos portazos.' },
+  { id: 'bengalazo', nombre: 'Bengalazo', tipo: 'explosiva', dano: 70, area: 0.12, cadencia: 1.0, cargador: 4, recarga: 2.4, dispersion: 0.01, zoom: 1.5, precio: 1600, nivel: 5, desc: 'Cada disparo revienta en un abanico de chispas.' },
+  { id: 'cortocircuito', nombre: 'Cortocircuito', tipo: 'auto', dano: 26, cadencia: 7, cargador: 25, recarga: 2.0, dispersion: 0.02, zoom: 1.8, precio: 1800, nivel: 5, desc: 'Automática pesada. Huele a cable quemado.' },
+  { id: 'petardo', nombre: 'Petardo', tipo: 'explosiva', dano: 45, area: 0.18, cadencia: 1.4, cargador: 6, recarga: 2.6, dispersion: 0.02, zoom: 1.4, precio: 2000, nivel: 6, desc: 'Lanzapetardos. Ideal para enjambres.' },
+  { id: 'farola', nombre: 'Farola', tipo: 'franco', dano: 150, cadencia: 0.6, cargador: 4, recarga: 2.6, dispersion: 0.001, zoom: 5, precio: 2200, nivel: 6, desc: 'Francotiradora de largo alcance. Ilumina y apaga.' },
+  { id: 'rayo', nombre: 'Hilo de Luz', tipo: 'rayo', dano: 8, cadencia: 20, cargador: 100, recarga: 2.5, dispersion: 0.005, zoom: 1.6, precio: 2400, nivel: 7, desc: 'Rayo continuo. Pinta la línea y no la sueltes.' },
+  { id: 'avispero', nombre: 'Avispero', tipo: 'auto', dano: 14, cadencia: 14, cargador: 80, recarga: 3.2, dispersion: 0.04, zoom: 1.3, precio: 2500, nivel: 7, desc: 'Ametralladora. Mucho ruido y muchas nueces.' },
+  { id: 'chatarrero', nombre: 'Chatarrero', tipo: 'cadena', dano: 30, saltos: 2, cadencia: 2.5, cargador: 15, recarga: 1.8, dispersion: 0.015, zoom: 1.6, precio: 2600, nivel: 8, desc: 'La chispa salta de un dron a otro.' },
+  { id: 'ventilador', nombre: 'Ventilador', tipo: 'escopeta', perdigones: 7, dano: 9, cadencia: 3.5, cargador: 12, recarga: 2.4, dispersion: 0.08, zoom: 1.2, precio: 2800, nivel: 8, desc: 'Escopeta automática. Barre la habitación.' },
+  { id: 'apagon', nombre: 'Apagón', tipo: 'pulso', dano: 40, cadencia: 1.2, cargador: 8, recarga: 2.0, dispersion: 0.01, zoom: 1.6, precio: 3000, nivel: 9, desc: 'Cada impacto deja al dron frito un momento.' },
+  { id: 'relampago', nombre: 'Relámpago', tipo: 'franco', dano: 60, cadencia: 2, cargador: 10, recarga: 2.2, dispersion: 0.004, zoom: 3, precio: 3200, nivel: 9, desc: 'Francotiradora rápida para gente con pulso.' },
+  { id: 'dinamo', nombre: 'Dinamo', tipo: 'auto', dano: 30, cadencia: 10, cargador: 40, recarga: 2.0, dispersion: 0.015, zoom: 2.0, precio: 5000, nivel: 10, desc: 'La joya del taller. Cuando suena, se acaba la fiesta.' },
+];
+
+export const TIPOS_ARMA = {
+  semi: 'Semiautomática', rafaga: 'Ráfaga', auto: 'Automática', escopeta: 'Escopeta', franco: 'Francotiradora',
+  explosiva: 'Explosiva', rayo: 'Rayo continuo', cadena: 'Chispa en cadena', pulso: 'Aturdidora',
+};
+
+// Mejoras del taller: 3 niveles cada una.
+export const MEJORAS = {
+  dano: { nombre: 'Daño', paso: 0.12, desc: '+12% de daño por nivel' },
+  cargador: { nombre: 'Cargador', paso: 0.2, desc: '+20% de balas por nivel' },
+  recarga: { nombre: 'Recarga', paso: -0.12, desc: '12% más rápida por nivel' },
+  cadencia: { nombre: 'Cadencia', paso: 0.1, desc: '+10% de disparos por nivel' },
+};
+export const MEJORA_MAX = 3;
+export function precioMejora(arma, nivelActual) {
+  return Math.max(100, Math.round((arma.precio || 300) * 0.3 * (nivelActual + 1) / 10) * 10);
+}
+
+export const EQUIPO = {
+  granada: { nombre: 'Granada', icono: '💣', cargas: 2, dano: 120, area: 0.35, retardo: 1.1, desc: 'Explota donde apuntas al segundo.' },
+  cohete: { nombre: 'Cohete', icono: '🚀', cargas: 1, dano: 220, area: 0.2, desc: 'Impacto brutal y onda expansiva.' },
+  cegadora: { nombre: 'Cegadora', icono: '✨', cargas: 1, aturdir: 3.5, desc: 'Deja fritos a todos los que tienes delante.' },
+};
+// Mochila: cargas extra de equipo (taller)
+export const MOCHILA_MAX = 2;
+export const PRECIO_MOCHILA = [600, 1500];
+// Blindaje: vida extra del jugador
+export const BLINDAJE_MAX = 3;
+export const PRECIO_BLINDAJE = [500, 1200, 2500];
+
+// Mosquitrones: los drones-insecto de chatarra.
+// dist en metros, velocidades en m/s, ritmo de disparo en segundos.
+export const DRONES = {
+  zumbador: { nombre: 'Zumbador', vida: 40, radio: 0.45, vel: 2.2, distIdeal: 5, dano: 8, ritmo: 3.2, puntos: 100, color: '#FFB020' },
+  avispa: { nombre: 'Avispa', vida: 25, radio: 0.35, vel: 4.5, distIdeal: 0, kamikaze: true, dano: 18, puntos: 120, color: '#FF2E88' },
+  tabano: { nombre: 'Tábano', vida: 60, radio: 0.5, vel: 1.8, distIdeal: 8, dano: 10, ritmo: 2.2, puntos: 150, color: '#B6FF3B' },
+  escarabajo: { nombre: 'Escarabajo', vida: 80, escudo: 80, radio: 0.6, vel: 1.1, distIdeal: 4, dano: 14, ritmo: 3.5, puntos: 250, color: '#C98B2B' },
+  polilla: { nombre: 'Polilla', vida: 30, radio: 0.4, vel: 2.5, distIdeal: 6, dano: 6, ritmo: 2.6, salta: true, puntos: 180, color: '#F4EFE6' },
+};
+
+export const JEFES = {
+  reina: { nombre: 'Reina Chatarra', vida: 1200, radio: 1.3, vel: 1, distIdeal: 7, dano: 12, ritmo: 1.6, invoca: 'zumbador', cadaInvoca: 7, puntos: 3000, color: '#FFB020', jefe: true },
+  granEscarabajo: { nombre: 'Gran Escarabajo', vida: 1800, escudo: 600, radio: 1.5, vel: 0.8, distIdeal: 6, dano: 16, ritmo: 2.0, invoca: 'avispa', cadaInvoca: 6, puntos: 4500, color: '#C98B2B', jefe: true },
+  tormentaMadre: { nombre: 'Tormenta Madre', vida: 2400, radio: 1.5, vel: 1.4, distIdeal: 8, dano: 12, ritmo: 1.0, rafaga: 3, invoca: 'tabano', cadaInvoca: 8, puntos: 6000, color: '#B6FF3B', jefe: true },
+  apagon: { nombre: 'El Gran Apagón', vida: 3200, escudo: 800, radio: 1.7, vel: 1.2, distIdeal: 7, dano: 15, ritmo: 1.2, rafaga: 3, invoca: 'polilla', cadaInvoca: 6, salta: true, puntos: 9000, color: '#FF2E88', jefe: true },
+};
+
+export const ZONAS = [
+  { id: 'salon', nombre: 'El Salón', desc: 'Empieza la plaga entre el sofá y la tele.', jefe: 'reina' },
+  { id: 'garaje', nombre: 'El Garaje', desc: 'Huele a gasolina y a chatarra con alas.', jefe: 'granEscarabajo' },
+  { id: 'azotea', nombre: 'La Azotea', desc: 'Antenas, tendederos y un cielo lleno de zumbidos.', jefe: 'tormentaMadre' },
+  { id: 'descampado', nombre: 'El Descampado', desc: 'Donde nace la plaga. Sin techo y sin excusas.', jefe: 'apagon' },
+];
+
+// Objetivos: eliminar (acaba con todas las oleadas), aguantar (sobrevive X s),
+// proteger (que no rompan la batería), jefe (derriba al jefe).
+const o = (tipo, n, cada = 1.2) => ({ tipo, n, cada });
+
+export const MISIONES = [
+  // El Salón
+  { id: 's1', zona: 0, titulo: 'Bichos en el sofá', objetivo: 'eliminar', oleadas: [[o('zumbador', 3, 2)], [o('zumbador', 5, 1.6)]], brief: 'Tres zumbadores han aterrizado en tu salón. Que no lleguen a la nevera.' },
+  { id: 's2', zona: 0, titulo: 'Picor de avispa', objetivo: 'eliminar', oleadas: [[o('zumbador', 4, 1.6)], [o('avispa', 4, 1.4), o('zumbador', 2, 2)]], brief: 'Las avispas vienen directas a ti. Dispárales antes de que te piquen.' },
+  { id: 's3', zona: 0, titulo: 'Un minuto de gloria', objetivo: 'aguantar', tiempo: 60, oleadas: [[o('zumbador', 30, 2.2), o('avispa', 10, 5)]], brief: 'No paran de entrar por la ventana. Aguanta 60 segundos en pie.' },
+  { id: 's4', zona: 0, titulo: 'La batería del mando', objetivo: 'proteger', oleadas: [[o('zumbador', 6, 1.5)], [o('avispa', 6, 1.2), o('zumbador', 3, 2)]], brief: 'Van a por la batería que tienes delante. Si cae, se acabó la partida.' },
+  { id: 's5', zona: 0, titulo: 'Tábanos al acecho', objetivo: 'eliminar', oleadas: [[o('tabano', 3, 2)], [o('tabano', 3, 2), o('avispa', 5, 1.2)], [o('zumbador', 8, 1)]], brief: 'Los tábanos disparan desde lejos. Busca la mirilla.' },
+  { id: 's6', zona: 0, titulo: 'La Reina Chatarra', objetivo: 'jefe', jefe: 'reina', oleadas: [[o('zumbador', 4, 1.5)]], brief: 'La que manda en el salón. Grande, ruidosa y con hijos.' },
+  // El Garaje
+  { id: 'g1', zona: 1, titulo: 'Escarabajos blindados', objetivo: 'eliminar', oleadas: [[o('escarabajo', 2, 3), o('zumbador', 4, 1.5)], [o('escarabajo', 3, 2.5)]], brief: 'Llevan escudo. Rompe la coraza y luego el bicho.' },
+  { id: 'g2', zona: 1, titulo: 'Polillas a la luz', objetivo: 'eliminar', oleadas: [[o('polilla', 4, 1.8)], [o('polilla', 4, 1.5), o('tabano', 2, 2)]], brief: 'Las polillas saltan de sitio. Ojo con los parpadeos.' },
+  { id: 'g3', zona: 1, titulo: 'Hora punta', objetivo: 'aguantar', tiempo: 75, oleadas: [[o('zumbador', 25, 2), o('avispa', 15, 3.5), o('escarabajo', 4, 15)]], brief: 'El garaje es un hormiguero. 75 segundos sin caer.' },
+  { id: 'g4', zona: 1, titulo: 'La batería del coche', objetivo: 'proteger', oleadas: [[o('avispa', 8, 1)], [o('escarabajo', 2, 3), o('zumbador', 6, 1.2)], [o('avispa', 10, 0.8)]], brief: 'Sin batería no hay coche. Sin coche no hay vacaciones.' },
+  { id: 'g5', zona: 1, titulo: 'Enjambre mixto', objetivo: 'eliminar', oleadas: [[o('zumbador', 6, 1), o('avispa', 6, 1)], [o('tabano', 3, 1.5), o('polilla', 3, 1.5)], [o('escarabajo', 3, 2), o('avispa', 6, 0.8)]], brief: 'De todo un poco. Cambia de arma si hace falta.' },
+  { id: 'g6', zona: 1, titulo: 'El Gran Escarabajo', objetivo: 'jefe', jefe: 'granEscarabajo', oleadas: [[o('escarabajo', 2, 3)]], brief: 'Una coraza del tamaño de una lavadora. Paciencia y metralla.' },
+  // La Azotea
+  { id: 'a1', zona: 2, titulo: 'Cielo abierto', objetivo: 'eliminar', oleadas: [[o('tabano', 4, 1.5), o('zumbador', 6, 1)], [o('tabano', 6, 1.2)]], brief: 'Aquí arriba disparan desde todas partes. Gira sin miedo.' },
+  { id: 'a2', zona: 2, titulo: 'Tendedero peligroso', objetivo: 'proteger', oleadas: [[o('avispa', 10, 0.9)], [o('polilla', 5, 1.2), o('avispa', 6, 1)], [o('escarabajo', 3, 2)]], brief: 'La batería de la antena está en el tendedero. Defiéndela.' },
+  { id: 'a3', zona: 2, titulo: 'Tormenta seca', objetivo: 'aguantar', tiempo: 90, oleadas: [[o('tabano', 14, 5), o('avispa', 20, 3.5), o('zumbador', 20, 3)]], brief: 'Noventa segundos de chaparrón metálico.' },
+  { id: 'a4', zona: 2, titulo: 'Francotirador de antena', objetivo: 'eliminar', oleadas: [[o('tabano', 5, 1)], [o('polilla', 6, 1)], [o('tabano', 6, 0.8), o('escarabajo', 2, 3)]], brief: 'Se esconden lejos. La Aguja o la Farola son tus amigas.' },
+  { id: 'a5', zona: 2, titulo: 'Élite de chatarra', objetivo: 'eliminar', elite: true, oleadas: [[o('escarabajo', 3, 1.5), o('tabano', 3, 1.5)], [o('polilla', 6, 0.9), o('avispa', 8, 0.7)]], brief: 'Drones de élite: más vida y más mala leche.' },
+  { id: 'a6', zona: 2, titulo: 'La Tormenta Madre', objetivo: 'jefe', jefe: 'tormentaMadre', oleadas: [[o('tabano', 3, 2)]], brief: 'Dispara en ráfagas y llama a sus tábanos. Muévete.' },
+  // El Descampado
+  { id: 'd1', zona: 3, titulo: 'Sin techo', objetivo: 'eliminar', elite: true, oleadas: [[o('zumbador', 10, 0.7), o('avispa', 8, 0.8)], [o('tabano', 6, 1), o('escarabajo', 3, 2)]], brief: 'Campo abierto. Nada te cubre las espaldas.' },
+  { id: 'd2', zona: 3, titulo: 'Noche de polillas', objetivo: 'eliminar', elite: true, oleadas: [[o('polilla', 8, 0.9)], [o('polilla', 10, 0.7), o('avispa', 6, 1)]], brief: 'Parpadean, saltan y se ríen de ti. Que no se rían mucho.' },
+  { id: 'd3', zona: 3, titulo: 'El generador', objetivo: 'proteger', elite: true, oleadas: [[o('avispa', 12, 0.7)], [o('escarabajo', 4, 1.5), o('tabano', 4, 1.5)], [o('avispa', 14, 0.5)]], brief: 'El generador da luz a todo el barrio. Ni un rasguño.' },
+  { id: 'd4', zona: 3, titulo: 'Dos minutos', objetivo: 'aguantar', elite: true, tiempo: 120, oleadas: [[o('zumbador', 30, 3), o('avispa', 30, 3), o('tabano', 12, 9), o('escarabajo', 6, 18), o('polilla', 10, 11)]], brief: 'Todo lo que queda de la plaga, durante dos minutos.' },
+  { id: 'd5', zona: 3, titulo: 'La última oleada', objetivo: 'eliminar', elite: true, oleadas: [[o('zumbador', 8, 0.6), o('tabano', 4, 1)], [o('escarabajo', 4, 1.2), o('polilla', 6, 0.8)], [o('avispa', 16, 0.5)]], brief: 'Antes del jefe final, el ejército entero.' },
+  { id: 'd6', zona: 3, titulo: 'El Gran Apagón', objetivo: 'jefe', elite: true, jefe: 'apagon', oleadas: [[o('polilla', 4, 1.5), o('avispa', 4, 1.5)]], brief: 'El origen de la plaga. Si lo apagas, se acabó. Si no, apaga él.' },
+];
+
+export const OBJETIVOS = {
+  eliminar: 'Elimina todas las oleadas',
+  aguantar: 'Aguanta hasta que acabe el tiempo',
+  proteger: 'Protege la batería',
+  jefe: 'Derriba al jefe',
+};
+
+// Criterios de estrellas (iguales para todas las misiones, para que se entiendan a la primera)
+export const ESTRELLAS = [
+  'Completa la misión',
+  'Termina con al menos la mitad de vida',
+  'Acierta el 45% de los disparos',
+];
+
+export const JUGADOR = { vida: 100, escudo: 50, regenEscudo: 14, esperaRegen: 3 };
+
+export function nivelDesdeXp(xp) { return Math.floor(Math.sqrt(xp / 120)) + 1; }
+export function xpParaNivel(n) { return (n - 1) * (n - 1) * 120; }

@@ -1,0 +1,11 @@
+{
+  "name": "chispazo",
+  "version": "1.0.0",
+  "description": "CHISPAZO · láser tag con la cámara del móvil (modo Solo)",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
