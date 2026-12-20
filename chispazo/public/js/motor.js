@@ -1,13 +1,14 @@
 // CHISPAZO · motor de la partida en solitario.
 // Los drones viven en coordenadas angulares alrededor del jugador (giro, altura, distancia)
 // y se dibujan encima de la imagen de la cámara según hacia dónde apunte el móvil.
-import { DRONES, JEFES, EQUIPO, JUGADOR } from './datos.js';
+import { DRONES, JEFES, EQUIPO, JUGADOR, ALIAS_DRONES } from './datos.js';
+import { dibujarOvni } from './ovnis.js';
 import * as S from './sensores.js';
 import { sfx, vibrar } from './audio.js';
 
 const { envolver } = S;
 const rnd = (a, b) => a + Math.random() * (b - a);
-const C = { carbon: '#15121C', ambar: '#FFB020', magenta: '#FF2E88', lima: '#B6FF3B', hueso: '#F4EFE6' };
+const C = { carbon: '#0A1620', ambar: '#FFB020', magenta: '#FF2E88', lima: '#B6FF3B', hueso: '#F4EFE6' };
 
 export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes = {}, alEvento = () => {}, conFondo = false }) {
   const ctx = canvas.getContext('2d');
@@ -51,7 +52,8 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
   }
 
   function crearDron(tipo, opciones = {}) {
-    const base = JEFES[tipo] || DRONES[tipo];
+    tipo = ALIAS_DRONES[tipo] || tipo;
+    const base = JEFES[tipo] || DRONES[tipo] || DRONES.sonda;
     const elite = mision.elite ? 1 : 0;
     const vida = base.vida * (elite ? 1.6 : 1);
     const delante = Math.random() < 0.6;
@@ -295,7 +297,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       if (objYaw != null) d.yaw = envolver(d.yaw + envolver(objYaw - d.yaw) * Math.min(1, dt * 0.6));
       const objPitch = d.vaABateria ? st.bateria.pitch + 0.15 : 0.12 + Math.sin(d.fase * 0.5) * 0.15;
       d.pitch += (objPitch - d.pitch) * Math.min(1, dt * 0.5);
-      // salto de polilla
+      // salto del defensor
       if (b.salta) { d.saltoEn -= dt; if (d.saltoEn <= 0) { d.saltoEn = rnd(2.5, 4); chispas(d.yaw, d.pitch, d.dist, 6, b.color); d.yaw = envolver(d.yaw + rnd(-0.7, 0.7)); d.pitch = rnd(0, 0.45); } }
       // kamikaze
       if (b.kamikaze) {
@@ -316,7 +318,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       }
       if (d.rafagaPend > 0) {
         d.rafagaT -= dt;
-        if (d.rafagaT <= 0) { d.rafagaPend--; d.rafagaT = 0.16; st.balas.push({ yaw: d.yaw, pitch: d.pitch, dist: d.dist, dano: d.dano, aBateria: d.vaABateria, vel: 7 }); }
+        if (d.rafagaT <= 0) { d.rafagaPend--; d.rafagaT = 0.16; st.balas.push({ yaw: d.yaw, pitch: d.pitch, dist: d.dist, dano: d.dano, aBateria: d.vaABateria, vel: 7, color: d.base.color }); sfx.enemigo(); }
       }
     }
 
@@ -397,32 +399,41 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
   // ---------- dibujo ----------
   function dibujarFondo(v, z) {
     const horizonte = H / 2 + v.pitch * ppr * z;
+    // cielo azul marino de sala de control
     const cielo = ctx.createLinearGradient(0, horizonte - H, 0, horizonte);
-    cielo.addColorStop(0, '#0d0b12'); cielo.addColorStop(1, '#3a2340');
+    cielo.addColorStop(0, '#07121B'); cielo.addColorStop(1, '#123247');
     ctx.fillStyle = cielo; ctx.fillRect(0, 0, W, Math.max(0, horizonte));
     const suelo = ctx.createLinearGradient(0, horizonte, 0, horizonte + H);
-    suelo.addColorStop(0, '#2a1d22'); suelo.addColorStop(1, '#0f0c10');
+    suelo.addColorStop(0, '#0F2636'); suelo.addColorStop(1, '#060E15');
     ctx.fillStyle = suelo; ctx.fillRect(0, Math.max(0, horizonte), W, H);
-    // siluetas del barrio (fijas en el mundo, para notar el giro)
-    ctx.fillStyle = '#1a1420';
+    // rejilla del cielo (fija en el mundo)
+    ctx.strokeStyle = 'rgba(92,214,240,.07)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 48; i++) {
+      const p = proyectar((i / 48) * Math.PI * 2, 0, v, z);
+      if (Math.abs(p.dy) > 1.7) continue;
+      ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, Math.max(0, horizonte)); ctx.stroke();
+    }
+    for (let k = 1; k < 10; k++) { const y = horizonte - k * 0.13 * ppr * z; if (y < 0) break; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // siluetas del barrio
     for (let i = 0; i < 36; i++) {
       const yaw = (i / 36) * Math.PI * 2;
       const p = proyectar(yaw, 0, v, z);
       if (p.x < -200 || p.x > W + 200) continue;
       const alto = (0.08 + ((i * 7919) % 13) / 60) * ppr * z, ancho = (0.12 + ((i * 31) % 5) / 40) * ppr * z;
-      ctx.fillRect(p.x - ancho / 2, horizonte - alto, ancho, alto);
-      if (i % 3 === 0) { ctx.fillStyle = 'rgba(255,176,32,.35)'; ctx.fillRect(p.x - 4, horizonte - alto * 0.7, 6, 6); ctx.fillStyle = '#1a1420'; }
+      ctx.fillStyle = '#0B1C28'; ctx.fillRect(p.x - ancho / 2, horizonte - alto, ancho, alto);
+      ctx.strokeStyle = 'rgba(92,214,240,.25)'; ctx.strokeRect(p.x - ancho / 2, horizonte - alto, ancho, alto);
+      if (i % 3 === 0) { ctx.fillStyle = 'rgba(92,214,240,.5)'; ctx.fillRect(p.x - 4, horizonte - alto * 0.7, 6, 6); }
     }
-    // rejilla del suelo
-    ctx.strokeStyle = 'rgba(255,176,32,.12)'; ctx.lineWidth = 1;
+    // línea de horizonte y rejilla del suelo
+    ctx.strokeStyle = 'rgba(92,214,240,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, horizonte); ctx.lineTo(W, horizonte); ctx.stroke();
+    ctx.strokeStyle = 'rgba(92,214,240,.16)'; ctx.lineWidth = 1;
     for (let i = 0; i < 24; i++) {
       const yaw = (i / 24) * Math.PI * 2; const p = proyectar(yaw, 0, v, z);
       if (Math.abs(p.dy) > 1.6) continue;
       ctx.beginPath(); ctx.moveTo(p.x, horizonte); ctx.lineTo(W / 2 + p.dy * ppr * z * 4, horizonte + H); ctx.stroke();
     }
     for (let k = 1; k < 8; k++) { const y = horizonte + (H * 0.9) * (1 - 1 / (1 + k * 0.5)); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-    // puntos cardinales propios
-    ctx.font = '700 13px system-ui'; ctx.fillStyle = 'rgba(244,239,230,.5)'; ctx.textAlign = 'center';
+    ctx.font = '700 13px system-ui'; ctx.fillStyle = 'rgba(143,216,240,.6)'; ctx.textAlign = 'center';
     ['FRENTE', 'DERECHA', 'ESPALDA', 'IZQUIERDA'].forEach((n, i) => { const p = proyectar(i * Math.PI / 2, 0, v, z); if (p.x > -50 && p.x < W + 50) ctx.fillText(n, p.x, horizonte + 22); });
   }
 
@@ -431,57 +442,21 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     const r = radioAng(d) * p.p;
     if (p.x < -r * 2 || p.x > W + r * 2 || p.y < -r * 2 || p.y > H + r * 2) return false;
     const b = d.base; const t = d.fase;
-    ctx.save(); ctx.translate(p.x, p.y);
-    const aparece = 1 - d.nace / 0.6; ctx.globalAlpha = Math.max(0.1, aparece);
-    if (b.salta && d.saltoEn < 0.5) ctx.globalAlpha *= 0.4 + 0.6 * Math.abs(Math.sin(t * 30));
-    if (d.aturdido > 0) ctx.rotate(Math.sin(t * 20) * 0.2);
-    // alas
-    const aleteo = d.aturdido > 0 ? 0.2 : Math.abs(Math.sin(t * 55));
-    ctx.fillStyle = 'rgba(244,239,230,.28)';
-    for (const s of [-1, 1]) for (const k of [0, 1]) {
-      ctx.beginPath();
-      ctx.ellipse(s * r * (0.9 + k * 0.25), -r * (0.55 - k * 0.15), r * 0.75, r * 0.22 * (0.3 + aleteo), s * (0.35 - k * 0.5), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // cuerpo de chatarra
-    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
-    g.addColorStop(0, d.golpe > 0 ? '#fff' : '#6b6474'); g.addColorStop(1, d.golpe > 0 ? '#ffd' : '#2b2632');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = b.color; ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.stroke();
-    // remaches
-    ctx.fillStyle = 'rgba(244,239,230,.55)';
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.55, Math.max(1, r * 0.05), 0, Math.PI * 2); ctx.fill(); }
-    // ojos
-    ctx.fillStyle = d.cargando ? C.magenta : C.ambar;
-    for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * r * 0.32, -r * 0.18, r * 0.14, 0, Math.PI * 2); ctx.fill(); }
-    // bombilla en la panza
+    ctx.save();
+    let alfa = Math.max(0.1, 1 - d.nace / 0.6);
+    if (b.salta && d.saltoEn < 0.5) alfa *= 0.4 + 0.6 * Math.abs(Math.sin(t * 30));
+    if (b.sigilo && d.dist > 7) alfa *= 0.35 + 0.25 * Math.abs(Math.sin(t * 2));   // camuflaje de lejos
+    ctx.globalAlpha = alfa;
     const carga = d.cargando ? 1 - d.cargando / 0.8 : 0;
-    const rb = r * (0.28 + carga * 0.25);
-    ctx.shadowColor = d.cargando ? C.magenta : b.color; ctx.shadowBlur = 12 + carga * 25;
-    ctx.fillStyle = d.cargando ? C.magenta : b.color;
-    ctx.beginPath(); ctx.arc(0, r * 0.55, rb, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-    // aguijón de avispa
-    if (b.kamikaze) { ctx.fillStyle = C.magenta; ctx.beginPath(); ctx.moveTo(-r * 0.15, r * 0.7); ctx.lineTo(r * 0.15, r * 0.7); ctx.lineTo(0, r * 1.25); ctx.fill(); }
-    // corona de jefe
-    if (d.jefe) {
-      ctx.fillStyle = C.ambar;
-      ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 0.62);
-      for (let i = 0; i <= 4; i++) { ctx.lineTo(-r * 0.6 + i * r * 0.3, -r * (i % 2 ? 0.72 : 1.05)); }
-      ctx.lineTo(r * 0.6, -r * 0.62); ctx.fill();
-    }
-    // escudo
-    if (d.escudo > 0) {
-      ctx.strokeStyle = `rgba(182,255,59,${0.35 + 0.5 * d.escudo / d.escudoMax})`; ctx.lineWidth = Math.max(2, r * 0.08);
-      ctx.beginPath(); for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI * 2 + t * 0.6; const R = r * 1.3; i ? ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R) : ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); }
-      ctx.stroke();
-    }
+    if (d.aturdido > 0) { ctx.translate(p.x, p.y); ctx.rotate(Math.sin(t * 20) * 0.2); ctx.translate(-p.x, -p.y); }
+    dibujarOvni(ctx, p.x, p.y, r, b, { t, k: carga, golpe: d.golpe, escudoFrac: d.escudoMax ? d.escudo / d.escudoMax : 0 });
+    ctx.globalAlpha = 1;
     // aturdido
-    if (d.aturdido > 0) { ctx.fillStyle = C.ambar; for (let i = 0; i < 3; i++) { const a = t * 6 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.7, -r * 1.05 + Math.sin(a) * r * 0.15, Math.max(2, r * 0.08), 0, Math.PI * 2); ctx.fill(); } }
+    if (d.aturdido > 0) { ctx.fillStyle = C.ambar; for (let i = 0; i < 3; i++) { const a = t * 6 + i * 2.1; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * r * 0.7, p.y - r * 1.15 + Math.sin(a) * r * 0.15, Math.max(2, r * 0.08), 0, Math.PI * 2); ctx.fill(); } }
     // barra de vida
     if (!d.jefe && (d.vida < d.vidaMax)) {
-      const w = Math.max(28, r * 1.6); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(-w / 2, -r * 1.25, w, 5);
-      ctx.fillStyle = C.lima; ctx.fillRect(-w / 2, -r * 1.25, w * Math.max(0, d.vida / d.vidaMax), 5);
+      const w = Math.max(28, r * 1.6); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(p.x - w / 2, p.y - r * 1.45, w, 5);
+      ctx.fillStyle = b.color; ctx.fillRect(p.x - w / 2, p.y - r * 1.45, w * Math.max(0, d.vida / d.vidaMax), 5);
     }
     ctx.restore();
     return true;
@@ -528,15 +503,15 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     let apuntando = false;
     for (const d of orden) {
       const vis = dibujarDron(d, v, z);
-      if (!vis) flechaFuera(d.yaw, d.pitch, v, z, d.cargando ? C.magenta : (d.jefe ? C.ambar : 'rgba(255,46,136,.75)'));
+      if (!vis) flechaFuera(d.yaw, d.pitch, v, z, d.cargando ? '#fff' : d.base.color);
       if (sep(d.yaw, d.pitch, v.yaw, v.pitch) < radioAng(d) + 0.012) apuntando = true;
     }
 
     // balas enemigas: chispas que se acercan
     for (const b of st.balas) {
       const p = proyectar(b.yaw, b.pitch, v, z); const r = Math.min(70, 0.22 / Math.max(0.4, b.dist) * p.p + 3);
-      if (p.x < -r || p.x > W + r || p.y < -r || p.y > H + r) { if (!b.aBateria) flechaFuera(b.yaw, b.pitch, v, z, C.magenta); continue; }
-      ctx.save(); ctx.shadowColor = C.magenta; ctx.shadowBlur = 20; ctx.fillStyle = C.magenta;
+      if (p.x < -r || p.x > W + r || p.y < -r || p.y > H + r) { if (!b.aBateria) flechaFuera(b.yaw, b.pitch, v, z, b.color || C.magenta); continue; }
+      ctx.save(); ctx.shadowColor = b.color || C.magenta; ctx.shadowBlur = 20; ctx.fillStyle = b.color || C.magenta;
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
@@ -643,7 +618,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       c.fillStyle = color; c.beginPath(); c.arc(m + Math.cos(a) * k, m + Math.sin(a) * k, r, 0, Math.PI * 2); c.fill();
     };
     if (st.bateria) punto(st.bateria.yaw, st.bateria.dist, C.lima, 5);
-    for (const d of st.drones) punto(d.yaw, d.dist, d.cargando ? '#fff' : (d.jefe ? C.ambar : C.magenta), d.jefe ? 6 : 3.5);
+    for (const d of st.drones) punto(d.yaw, d.dist, d.cargando ? '#fff' : d.base.color, d.jefe ? 6 : 3.5);
     for (const b of st.balas) punto(b.yaw, b.dist, '#fff', 2);
     c.fillStyle = C.hueso; c.beginPath(); c.arc(m, m, 3, 0, Math.PI * 2); c.fill();
   }

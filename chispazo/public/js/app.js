@@ -1,6 +1,7 @@
 // CHISPAZO · pantallas, controles y recorrido completo del modo Solo.
 import { ARMAS, TIPOS_ARMA, MEJORAS, MEJORA_MAX, precioMejora, EQUIPO, MOCHILA_MAX, PRECIO_MOCHILA, BLINDAJE_MAX,
-  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, nivelDesdeXp, xpParaNivel } from './datos.js';
+  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, ALIAS_DRONES, primeraAparicion, nivelDesdeXp, xpParaNivel } from './datos.js';
+import { dibujarOvni } from './ovnis.js';
 import * as A from './almacen.js';
 import * as S from './sensores.js';
 import { crearJuego } from './motor.js';
@@ -24,7 +25,8 @@ function ir(id) {
   if (id === actual) return;
   $$('.pantalla').forEach((p) => p.classList.toggle('activa', p.id === id));
   actual = id;
-  const r = { inicio: pintarInicio, campana: pintarCampana, arsenal: pintarTaller, records: pintarRecords, ajustes: pintarAjustes }[id];
+  const r = { inicio: pintarInicio, campana: pintarCampana, arsenal: pintarTaller, records: pintarRecords, ajustes: pintarAjustes, archivo: pintarArchivo }[id];
+  if (id !== 'archivo' && id !== 'permisos') pararMiniaturas();
   if (r) r();
 }
 document.addEventListener('click', (e) => {
@@ -49,7 +51,7 @@ function pintarInicio() {
   const base = xpParaNivel(n), sig = xpParaNivel(n + 1);
   $('#ini-xp').style.width = `${Math.min(100, ((p.xp - base) / (sig - base)) * 100)}%`;
   const hechas = Object.keys(p.misiones).length;
-  $('#ini-progreso').textContent = hechas ? `Campaña: ${hechas}/${MISIONES.length} misiones · ${A.totalEstrellas()} ⭐` : 'Tu salón está lleno de Mosquitrones. Ve a por ellos.';
+  $('#ini-progreso').textContent = hechas ? `Campaña: ${hechas}/${MISIONES.length} misiones · ${A.totalEstrellas()} ⭐` : 'Hay ovnis sobre tu salón. Ve a por ellos.';
 }
 
 $('#btn-alias').addEventListener('click', () => { $('#in-alias').value = A.perfil().alias; $('#modal-alias').hidden = false; $('#in-alias').focus(); });
@@ -94,16 +96,54 @@ $('#zonas').addEventListener('click', (e) => {
   sfx.click(); abrirMision(MISIONES.find((m) => m.id === b.dataset.mision));
 });
 
+// ---------- archivo de ovnis ----------
+let miniRaf = 0;
+function pararMiniaturas() { cancelAnimationFrame(miniRaf); miniRaf = 0; }
+function animarMiniaturas(lienzos) {
+  const t0 = performance.now();
+  const paso = (ahora) => {
+    const t = (ahora - t0) / 1000;
+    for (const c of lienzos) {
+      if (!c.isConnected) continue;
+      const g = c.getContext('2d'); const info = DRONES[c.dataset.ovni] || JEFES[c.dataset.ovni];
+      g.clearRect(0, 0, c.width, c.height);
+      if (info) dibujarOvni(g, c.width / 2, c.height / 2 + Math.sin(t * 2) * c.height * 0.02, c.width * (info.jefe ? 0.3 : 0.28), info, { t, k: 0, golpe: 0, escudoFrac: info.escudo ? 1 : 0 });
+    }
+    miniRaf = requestAnimationFrame(paso);
+  };
+  miniRaf = requestAnimationFrame(paso);
+}
+function pintarArchivo() {
+  const lista = [...Object.keys(DRONES), ...Object.keys(JEFES)];
+  const idx = (id) => MISIONES.findIndex((m) => m.id === id);
+  $('#ovnis-lista').innerHTML = lista.map((t) => {
+    const info = DRONES[t] || JEFES[t];
+    const mid = DRONES[t] ? primeraAparicion(t) : (MISIONES.find((m) => m.jefe === t) || {}).id;
+    const visto = mid ? A.misionDesbloqueada(idx(mid)) : true;
+    return `<article class="ovni-ficha ${visto ? '' : 'bloqueado'}"><span class="ovni-num">${esc(info.num)}</span>
+      <canvas data-ovni="${t}" width="240" height="240"></canvas>
+      <div class="clase" style="color:${info.color}">${esc(info.clase)}</div><h3>${visto ? esc(info.nombre) : 'Desconocido'}</h3>
+      <p>${visto ? esc(info.desc) : `Aparece en «${esc((MISIONES[idx(mid)] || {}).titulo || '?')}».`}</p></article>`;
+  }).join('');
+  pararMiniaturas(); animarMiniaturas($$('#ovnis-lista canvas'));
+}
+
 // ---------- preparación de la misión ----------
 function abrirMision(m) {
   misionSel = m;
   $('#perm-titulo').textContent = m.diaria ? 'Misión del día' : `${ZONAS[m.zona].nombre}`;
-  const enemigos = new Set(); m.oleadas.flat().forEach((g) => enemigos.add(DRONES[g.tipo]?.nombre || g.tipo));
-  if (m.jefe) enemigos.add(JEFES[m.jefe].nombre);
+  const tipos = new Set(); m.oleadas.flat().forEach((g) => tipos.add(ALIAS_DRONES[g.tipo] || g.tipo));
+  if (m.jefe) tipos.add(m.jefe);
+  const fichas = [...tipos].filter((t) => DRONES[t] || JEFES[t]).map((t) => {
+    const info = DRONES[t] || JEFES[t]; const nuevo = !m.diaria && (JEFES[t] || primeraAparicion(t) === m.id);
+    return `<span class="enemigo"><canvas data-ovni="${t}" width="68" height="68"></canvas>${esc(info.nombre)}${nuevo ? ' <b>NUEVO</b>' : ''}</span>`;
+  }).join('');
   $('#perm-brief').innerHTML = `<span class="obj">${esc(OBJETIVOS[m.objetivo])}${m.tiempo ? ` · ${m.tiempo} s` : ''}</span>
     <h2>${esc(m.titulo)}</h2><p>${esc(m.brief)}</p>
-    <ul><li>Enemigos: ${esc([...enemigos].join(', '))}${m.elite ? ' · <b>élite</b>' : ''}</li>
+    <div class="enemigos">${fichas}</div>${m.elite ? '<p><b>Modo élite</b>: ovnis más duros.</p>' : ''}
+    <ul>
     ${m.diaria ? '' : ESTRELLAS.map((e, i) => `<li>${'★'.repeat(i + 1)} ${esc(e)}</li>`).join('')}</ul>`;
+  pararMiniaturas(); animarMiniaturas($$('#perm-brief canvas[data-ovni]'));
   pintarArmaElegida();
   const aj = A.ajustes();
   $('#btn-listo').textContent = aj.sinCamara ? '¡A jugar!' : 'Activar y calibrar';
@@ -211,7 +251,7 @@ function pintarHud(st) {
   const m = misionSel;
   if (m.objetivo === 'aguantar') obj = `Aguanta ${Math.max(0, Math.ceil(st.tiempoLimite - st.t))} s`;
   else if (m.objetivo === 'jefe') obj = 'Derriba al jefe';
-  else obj = `Oleada ${st.oleada}/${st.oleadas} · ${st.drones.length + st.cola.length} drones`;
+  else obj = `Oleada ${st.oleada}/${st.oleadas} · ${st.drones.length + st.cola.length} ovnis`;
   if (st.bateria) obj += ` · Batería ${Math.ceil(st.bateria.vida / st.bateria.max * 100)}%`;
   setTxt('#hud-objetivo', obj);
   setTxt('#hud-multi', st.multi > 1 ? `x${st.multi.toFixed(2).replace(/\.?0+$/, '')}` : '');
@@ -367,7 +407,7 @@ function pintarRecords() {
   $('#rec-lista').innerHTML = `<div class="rec-resumen">
       <div><b>${mejor}</b><small>Mejor puntuación</small></div>
       <div><b>${A.totalEstrellas()}</b><small>Estrellas de ${MISIONES.length * 3}</small></div>
-      <div><b>${bajas}</b><small>Mosquitrones fritos</small></div>
+      <div><b>${bajas}</b><small>Ovnis derribados</small></div>
       <div><b>${disp ? Math.round(ac / disp * 100) : 0}%</b><small>Precisión media</small></div>
       <div><b>${ps.filter((x) => x.victoria).length}/${ps.length}</b><small>Victorias</small></div>
       <div><b>${nivelDesdeXp(p.xp)}</b><small>Nivel</small></div>

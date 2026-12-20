@@ -35,7 +35,7 @@ export function misionDelDiaLocal(fecha) {
     for (let k = 0; k < nGrupos; k++) g.push({ tipo: tipos[Math.floor(r() * tipos.length)], n: (objetivo === 'aguantar' ? 12 : 3) + Math.floor(r() * 5), cada: +(0.8 + r() * 1.4).toFixed(1) });
     oleadas.push(g);
   }
-  const titulos = ['Martes de chatarra', 'Zumbido en la escalera', 'La plaga del mediodía', 'Bombillas rebeldes', 'Visita sorpresa', 'Ruido de fondo'];
+  const titulos = ['Martes de platillos', 'Luces en la escalera', 'Invasión del mediodía', 'Anillos rebeldes', 'Visita sorpresa', 'Señal desconocida'];
   return {
     id: 'diaria-' + fecha, zona, diaria: true, objetivo, oleadas, tiempo: objetivo === 'aguantar' ? 70 : undefined,
     titulo: titulos[Math.floor(r() * titulos.length)],
@@ -65,13 +65,13 @@ export function entrenadorLocal(r) {
     const txt = { izq: 'te quedas corto por la izquierda', der: 'te pasas por la derecha', arriba: 'apuntas demasiado alto', abajo: 'apuntas demasiado bajo' }[peor[0]];
     consejos.push(`Cuando fallas, ${txt}. Corrige un pelín y espera a que el punto se ponga magenta.`);
   }
-  if (r.causa === 'avispa') consejos.push('Te han picado las avispas. Van directas a ti: dispárales primero o tira una granada al enjambre.');
-  if (r.causa === 'disparo') consejos.push('Te han frito a distancia. Cuando una bombilla se pone magenta, va a disparar: dispara tú antes o derriba su chispa.');
+  if (r.causa === 'biomeca' || r.causa === 'avispa') consejos.push('Te ha pillado el enjambre de biomecas. Van directos a ti: dispárales primero o tira una granada al grupo.');
+  if (r.causa === 'disparo') consejos.push('Te han frito a distancia. Cuando un ovni se rodea de un anillo blanco, va a disparar: dispara tú antes o derriba su rayo.');
   if (r.causa === 'bateria') consejos.push('Se te ha caído la batería. Quédate mirando hacia ella y usa la cegadora cuando se te junten.');
   if (r.vidaPct < 0.3 && r.victoria) consejos.push('Has ganado por los pelos. Si dejas de recibir daño 3 segundos, el escudo se recarga solo.');
   const a = ARMAS.find((x) => x.id === r.armaId);
   if (a && a.tipo === 'franco' && r.objetivo === 'aguantar') consejos.push('Para aguantar oleadas, mejor una automática o una escopeta que la francotiradora.');
-  if (!consejos.length) consejos.push(r.victoria ? '¡Muy limpio! Para la tercera estrella, apunta a acertar más de la mitad de los disparos.' : 'Gira el cuerpo entero, no solo el móvil, y mira el radar: los puntos magenta son drones.');
+  if (!consejos.length) consejos.push(r.victoria ? '¡Muy limpio! Para la tercera estrella, apunta a acertar más de la mitad de los disparos.' : 'Gira el cuerpo entero, no solo el móvil, y mira el radar: cada punto de color es un ovni.');
   return { texto: consejos.slice(0, 2).join(' '), fuente: 'juego' };
 }
 
@@ -84,14 +84,14 @@ export async function entrenador(resumen) {
 
 // ---------- locutor ----------
 export const FRASES = {
-  inicio: ['¡A freír chatarra!', 'Enciende el dedo, que empieza la fiesta.', 'Se oyen zumbidos. Tú tranquilo.'],
-  oleada: ['Ahí viene otra tanda.', 'Más bichos, más chispas.', '¡Que no pare!'],
+  inicio: ['¡A limpiar el cielo!', 'Enciende el dedo, que empieza la fiesta.', 'Hay luces raras en el cielo. Tú tranquilo.'],
+  oleada: ['Ahí viene otra tanda.', 'Más ovnis, más chispas.', '¡Que no pare!'],
   racha: ['¡Chispazo!', '¡Fritos en cadena!', 'Eso ha sido un cortocircuito en toda regla.'],
   vidaBaja: ['Estás en reserva, ojo.', 'Te queda poca pila. Escóndete detrás del escudo.', 'Eso huele a quemado... y eres tú.'],
-  jefe: ['Ha llegado la jefa. Respira.', 'Grande, fea y con mala leche.', 'Este no se apaga con un soplido.'],
+  jefe: ['Llega la nave nodriza. Respira.', 'Grande, fea y con mala leche.', 'Este no se apaga con un soplido.'],
   mitad: ['Mitad del tiempo. Aguanta.', 'Ya queda menos.', 'La mitad está hecha.'],
   bateriaBaja: ['¡La batería se muere!', 'Protege la pila, que se apaga.', 'Sin batería no hay fiesta.'],
-  victoria: ['¡Limpio como una patena!', 'Zona libre de chatarra.', '¡Así se hace!'],
+  victoria: ['¡Limpio como una patena!', 'Cielo despejado.', '¡Así se hace!'],
   derrota: ['Te han frito.', 'Fundido a negro.', 'Hoy no era tu día. Mañana sí.'],
 };
 

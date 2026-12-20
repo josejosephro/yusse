@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>CHISPAZO · La arena eres tú</title>
-  <meta name="description" content="Láser tag con la cámara del móvil. Apunta moviendo el teléfono y fríe a los Mosquitrones.">
-  <meta name="theme-color" content="#15121C">
+  <meta name="description" content="Láser tag con la cámara del móvil. Apunta moviendo el teléfono y derriba la invasión de ovnis.">
+  <meta name="theme-color" content="#0A1620">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
@@ -42,6 +42,7 @@
       <p class="sub" id="ini-progreso"></p>
     </div>
     <nav class="menu-abajo">
+      <button data-ir="archivo"><span>🛸</span>Ovnis</button>
       <button data-ir="arsenal"><span>🔧</span>Taller</button>
       <button data-ir="records"><span>🏆</span>Récords</button>
       <button data-ir="ajustes"><span>⚙️</span>Ajustes</button>
@@ -54,7 +55,7 @@
     <div class="lista-modos">
       <button class="modo activo" data-ir="campana">
         <span class="modo-ico">🎯</span>
-        <span><b>Solo</b><small>Tú contra los Mosquitrones. Campaña, jefes y misión del día.</small></span>
+        <span><b>Solo</b><small>Tú contra la invasión de ovnis. Campaña, jefes y misión del día.</small></span>
       </button>
       <div class="modo bloqueado">
         <span class="modo-ico">💥</span>
@@ -188,6 +189,15 @@
   <section id="records" class="pantalla">
     <header class="barra"><button class="volver" data-ir="inicio">‹</button><h2>Récords</h2><span></span></header>
     <div class="scroll" id="rec-lista"></div>
+  </section>
+
+  <!-- 10b · Archivo de ovnis -->
+  <section id="archivo" class="pantalla">
+    <header class="barra"><button class="volver" data-ir="inicio">‹</button><h2>Archivo de ovnis</h2><span></span></header>
+    <div class="scroll">
+      <p class="nota">Clasificación de la invasión. Cada ovni nuevo aparece al avanzar en la campaña: sigue jugando para desbloquear su ficha.</p>
+      <div class="ovnis-lista" id="ovnis-lista"></div>
+    </div>
   </section>
 
   <!-- 11 · Ajustes -->

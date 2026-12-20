@@ -28,9 +28,9 @@ automáticas y **poder apuntar con mira (zoom)**. Elogian que no presiona para p
 |---|---|
 | **Nombre** | **CHISPAZO** · «La arena eres tú» |
 | **Tono** | Callejero, español, con humor: «¡Chispazo!» al acertar, «Te han frito» al caer, «Recargando pilas…» |
-| **Paleta** | Carbón `#15121C` (fondo) · Ámbar eléctrico `#FFB020` (principal) · Magenta `#FF2E88` (enemigos/daño) · Lima ácida `#B6FF3B` (vida/escudo) · Hueso `#F4EFE6` (texto) |
+| **Paleta** | Azul noche `#0A1620` con rejilla cian `#5CD6F0` (fondo y paneles, cambio pedido el 20-12-2026) · Ámbar eléctrico `#FFB020` (principal) · Magenta `#FF2E88` (enemigos/daño) · Lima ácida `#B6FF3B` (vida/escudo) · Hueso `#F4EFE6` (texto) |
 | **Estilo** | Rayos en zigzag, tipografía gruesa redondeada, botones grandes con borde ámbar; nada de azul/cian «ciencia ficción». |
-| **Enemigos** | «Mosquitrones»: drones-insecto de chatarra con bombilla en la panza (diseño propio). |
+| **Enemigos** | Invasión de ovnis por clases, según la imagen de referencia del usuario (20-12-2026): Sonda (01), Platillo (02), Biomeca (03), Protector con escudo de panal (04), Defensor con anillos (05) y 4 naves nodriza como jefes. Cada clase aparece en una zona de la campaña; «Archivo de ovnis» con sus fichas. Disparo realista por capas (chasquido, cuerpo, golpe grave, mecánica y eco). |
 
 ## 4. Mapa de pantallas (recorrido principal ➜)
 1. **Arranque** — logo CHISPAZO y lema.

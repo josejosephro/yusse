@@ -1,8 +1,8 @@
 # ⚡ CHISPAZO · La arena eres tú
 
-Láser tag con la cámara del móvil. Apuntas moviendo el teléfono, disparas con el botón y fríes
-a los **Mosquitrones**, drones-insecto de chatarra. Modo **Solo** completo: campaña de 24 misiones
-con 4 jefes, 21 armas con taller, granada, cohete y cegadora, mirilla con zoom, récords,
+Láser tag con la cámara del móvil. Apuntas moviendo el teléfono, disparas con el botón y derribas
+una **invasión de ovnis**: sonda, platillo, biomeca, protector y defensor, que van apareciendo según
+avanzas, más 4 naves nodriza. Modo **Solo** completo: campaña de 24 misiones, archivo de ovnis, 21 armas con taller, granada, cohete y cegadora, mirilla con zoom, récords,
 modo zurdo, modo sin cámara y misión del día, entrenador y locutor con IA.
 
 ## Jugar en tu ordenador

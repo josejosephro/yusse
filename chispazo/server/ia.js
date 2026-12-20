@@ -46,9 +46,10 @@ function sacarJson(texto) {
   return JSON.parse(crudo.trim());
 }
 
-const TONO = `Eres el narrador de CHISPAZO, un juego de láser tag con la cámara del móvil en el que el jugador fríe a los «Mosquitrones»: drones-insecto de chatarra con una bombilla en la panza. Tono: callejero, español de España, con humor sano, frases cortas y apto para todas las edades. Nunca menciones otros juegos ni marcas.`;
+const TONO = `Eres el narrador de CHISPAZO, un juego de láser tag con la cámara del móvil en el que el jugador derriba una invasión de ovnis que aparecen sobre su casa: sondas, platillos, biomecas, protectores con escudo, defensores con anillos y naves nodriza. Tono: callejero, español de España, con humor sano, frases cortas y apto para todas las edades. Nunca menciones otros juegos ni marcas.`;
 
-const TIPOS = ['zumbador', 'avispa', 'tabano', 'escarabajo', 'polilla'];
+const TIPOS = ['sonda', 'platillo', 'biomeca', 'protector', 'defensor'];
+const ALIAS = { zumbador: 'sonda', tabano: 'platillo', avispa: 'biomeca', escarabajo: 'protector', polilla: 'defensor' };
 const OBJETIVOS = ['eliminar', 'aguantar', 'proteger'];
 const recorta = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 const entre = (v, a, b, def) => { const n = Number(v); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : def; };
@@ -59,21 +60,21 @@ Inventa la MISIÓN DEL DÍA para el ${fecha}. Elige:
 - "objetivo": uno de ${JSON.stringify(OBJETIVOS)} (eliminar = acabar con todas las oleadas; aguantar = sobrevivir el tiempo; proteger = que no rompan la batería que el jugador tiene delante).
 - "zona": número 0 a 3 (0 El Salón, 1 El Garaje, 2 La Azotea, 3 El Descampado).
 - "tiempo": segundos (45 a 100), solo si el objetivo es aguantar.
-- "oleadas": de 1 a 4 oleadas (si es aguantar, exactamente 1). Cada oleada es una lista de grupos {"tipo","n","cada"}: tipo uno de ${JSON.stringify(TIPOS)} (zumbador: básico; avispa: kamikaze rápida; tabano: dispara de lejos; escarabajo: blindado; polilla: salta de sitio), n de 1 a 12 drones, cada = segundos entre apariciones (0.6 a 3). Dificultad media, divertida y variada.
+- "oleadas": de 1 a 4 oleadas (si es aguantar, exactamente 1). Cada oleada es una lista de grupos {"tipo","n","cada"}: tipo uno de ${JSON.stringify(TIPOS)} (sonda: básica; platillo: dispara de lejos; biomeca: kamikaze rápido que se camufla; protector: con escudo; defensor: salta de sitio), n de 1 a 12 ovnis, cada = segundos entre apariciones (0.6 a 3). Dificultad media, divertida y variada.
 - "titulo": máximo 34 caracteres, con gracia.
 - "brief": máximo 200 caracteres, la historia de la misión hablando al jugador de tú.
 Responde SOLO con JSON: {"titulo":"","brief":"","objetivo":"","zona":0,"tiempo":0,"oleadas":[[{"tipo":"","n":0,"cada":0}]]}`;
   const j = sacarJson(await preguntar(prompt));
   const objetivo = OBJETIVOS.includes(j.objetivo) ? j.objetivo : 'eliminar';
   let oleadas = (Array.isArray(j.oleadas) ? j.oleadas : []).slice(0, objetivo === 'aguantar' ? 1 : 4).map((ol) =>
-    (Array.isArray(ol) ? ol : [ol]).filter((g) => g && TIPOS.includes(g.tipo)).slice(0, 4)
+    (Array.isArray(ol) ? ol : [ol]).map((g) => g && ({ ...g, tipo: ALIAS[g.tipo] || g.tipo })).filter((g) => g && TIPOS.includes(g.tipo)).slice(0, 4)
       .map((g) => ({ tipo: g.tipo, n: Math.round(entre(g.n, 1, objetivo === 'aguantar' ? 30 : 12, 4)), cada: entre(g.cada, 0.6, 3, 1.5) })))
     .filter((ol) => ol.length);
   if (!oleadas.length) throw new Error('IA: misión sin oleadas');
   if (objetivo === 'aguantar') oleadas = [oleadas[0].map((g) => ({ ...g, n: Math.max(g.n, 10) }))];
   return {
     titulo: recorta(j.titulo, 40) || 'Misión sorpresa',
-    brief: recorta(j.brief, 240) || 'Hoy toca freír chatarra.',
+    brief: recorta(j.brief, 240) || 'Hoy toca limpiar el cielo.',
     objetivo, zona: Math.round(entre(j.zona, 0, 3, 0)),
     tiempo: objetivo === 'aguantar' ? Math.round(entre(j.tiempo, 45, 100, 70)) : undefined,
     oleadas,
@@ -91,7 +92,7 @@ async function entrenador(r) {
   };
   const prompt = `${TONO}
 Eres el ENTRENADOR del jugador. Datos de su última partida (JSON): ${JSON.stringify(datos)}
-Notas del juego: «fallos» cuenta hacia qué lado del dron más cercano iban los disparos fallados. El escudo se recarga si no recibe daño 3 s. Las bombillas magenta avisan de que el dron va a disparar y su chispa se puede derribar. Hay mirilla (reduce la dispersión), granada, cohete y cegadora (aturde a los que tienes delante). Estrellas: ganar, acabar con ≥50% de vida y ≥45% de precisión.
+Notas del juego: «fallos» cuenta hacia qué lado del ovni más cercano iban los disparos fallados. El escudo se recarga si no recibe daño 3 s. Un anillo blanco que se cierra alrededor de un ovni avisa de que va a disparar, y su rayo se puede derribar. Hay mirilla (reduce la dispersión), granada, cohete y cegadora (aturde a los que tienes delante). Estrellas: ganar, acabar con ≥50% de vida y ≥45% de precisión.
 Escribe 2 o 3 frases (máximo 260 caracteres en total): primero un comentario con gracia sobre la partida y después UN consejo concreto y accionable basado en los datos. Responde SOLO con JSON: {"texto":""}`;
   const j = sacarJson(await preguntar(prompt));
   const texto = recorta(j.texto, 320);

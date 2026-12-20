@@ -1,7 +1,7 @@
 // CHISPAZO · funciona sin conexión una vez cargado.
-const VERSION = 'chispazo-v1';
+const VERSION = 'chispazo-v2';
 const BASICOS = ['./', 'index.html', 'css/estilo.css', 'manifest.webmanifest', 'img/icono.svg', 'img/icono-192.png',
-  'js/app.js', 'js/datos.js', 'js/almacen.js', 'js/sensores.js', 'js/motor.js', 'js/audio.js', 'js/camara.js', 'js/ia.js'];
+  'js/app.js', 'js/datos.js', 'js/almacen.js', 'js/sensores.js', 'js/motor.js', 'js/audio.js', 'js/camara.js', 'js/ia.js', 'js/ovnis.js'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASICOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

@@ -60,70 +60,79 @@ export const PRECIO_MOCHILA = [600, 1500];
 export const BLINDAJE_MAX = 3;
 export const PRECIO_BLINDAJE = [500, 1200, 2500];
 
-// Mosquitrones: los drones-insecto de chatarra.
-// dist en metros, velocidades en m/s, ritmo de disparo en segundos.
+// Ovnis invasores: aparecen poco a poco según avanzas por las zonas.
+// dist en metros, velocidades en m/s, ritmo de disparo en segundos. zona = dónde aparecen por primera vez.
 export const DRONES = {
-  zumbador: { nombre: 'Zumbador', vida: 40, radio: 0.45, vel: 2.2, distIdeal: 5, dano: 8, ritmo: 3.2, puntos: 100, color: '#FFB020' },
-  avispa: { nombre: 'Avispa', vida: 25, radio: 0.35, vel: 4.5, distIdeal: 0, kamikaze: true, dano: 18, puntos: 120, color: '#FF2E88' },
-  tabano: { nombre: 'Tábano', vida: 60, radio: 0.5, vel: 1.8, distIdeal: 8, dano: 10, ritmo: 2.2, puntos: 150, color: '#B6FF3B' },
-  escarabajo: { nombre: 'Escarabajo', vida: 80, escudo: 80, radio: 0.6, vel: 1.1, distIdeal: 4, dano: 14, ritmo: 3.5, puntos: 250, color: '#C98B2B' },
-  polilla: { nombre: 'Polilla', vida: 30, radio: 0.4, vel: 2.5, distIdeal: 6, dano: 6, ritmo: 2.6, salta: true, puntos: 180, color: '#F4EFE6' },
+  sonda: { nombre: 'Sonda', clase: 'Exploradora', num: '01', forma: 'sonda', zona: 0, vida: 40, radio: 0.45, vel: 2.2, distIdeal: 5, dano: 8, ritmo: 3.2, puntos: 100, color: '#4FC3F7', desc: 'Esfera exploradora con un ojo que lo escanea todo. Dispara rayos cortos.' },
+  platillo: { nombre: 'Platillo', clase: 'Asalto', num: '02', forma: 'platillo', zona: 0, vida: 60, radio: 0.55, vel: 1.8, distIdeal: 8, dano: 10, ritmo: 2.2, puntos: 150, color: '#FF4D5E', desc: 'Disco de asalto. Se queda lejos y dispara: la mirilla es tu amiga.' },
+  biomeca: { nombre: 'Biomeca', clase: 'Enjambre', num: '03', forma: 'biomeca', zona: 1, vida: 25, radio: 0.4, vel: 4.5, distIdeal: 0, kamikaze: true, sigilo: true, dano: 18, puntos: 120, color: '#7CFF6B', desc: 'Bio-mecánico sigiloso. Se camufla de lejos y va directo a por ti.' },
+  protector: { nombre: 'Protector', clase: 'Escudo', num: '04', forma: 'protector', zona: 1, vida: 80, escudo: 80, radio: 0.6, vel: 1.1, distIdeal: 4, dano: 14, ritmo: 3.5, puntos: 250, color: '#FFB547', desc: 'Cristal con escudo hexagonal. Rompe la coraza y luego el núcleo.' },
+  defensor: { nombre: 'Defensor', clase: 'Anillos', num: '05', forma: 'defensor', zona: 2, vida: 45, radio: 0.45, vel: 2.5, distIdeal: 6, dano: 8, ritmo: 2.6, salta: true, puntos: 180, color: '#A78BFA', desc: 'Anillos que giran a su alrededor. Salta de sitio cuando menos te lo esperas.' },
 };
+// Nombres antiguos (por si llega una misión guardada de la versión anterior)
+export const ALIAS_DRONES = { zumbador: 'sonda', tabano: 'platillo', avispa: 'biomeca', escarabajo: 'protector', polilla: 'defensor' };
 
+// Naves nodriza: los jefes de cada zona.
 export const JEFES = {
-  reina: { nombre: 'Reina Chatarra', vida: 1200, radio: 1.3, vel: 1, distIdeal: 7, dano: 12, ritmo: 1.6, invoca: 'zumbador', cadaInvoca: 7, puntos: 3000, color: '#FFB020', jefe: true },
-  granEscarabajo: { nombre: 'Gran Escarabajo', vida: 1800, escudo: 600, radio: 1.5, vel: 0.8, distIdeal: 6, dano: 16, ritmo: 2.0, invoca: 'avispa', cadaInvoca: 6, puntos: 4500, color: '#C98B2B', jefe: true },
-  tormentaMadre: { nombre: 'Tormenta Madre', vida: 2400, radio: 1.5, vel: 1.4, distIdeal: 8, dano: 12, ritmo: 1.0, rafaga: 3, invoca: 'tabano', cadaInvoca: 8, puntos: 6000, color: '#B6FF3B', jefe: true },
-  apagon: { nombre: 'El Gran Apagón', vida: 3200, escudo: 800, radio: 1.7, vel: 1.2, distIdeal: 7, dano: 15, ritmo: 1.2, rafaga: 3, invoca: 'polilla', cadaInvoca: 6, salta: true, puntos: 9000, color: '#FF2E88', jefe: true },
+  vigia: { nombre: 'Nodriza Vigía', clase: 'Nodriza', num: 'J1', forma: 'nodriza', vida: 1200, radio: 1.3, vel: 1, distIdeal: 7, dano: 12, ritmo: 1.6, invoca: 'sonda', cadaInvoca: 7, puntos: 3000, color: '#B56BFF', jefe: true, desc: 'La primera nave nodriza. Lenta, enorme y suelta sondas.' },
+  acorazada: { nombre: 'Nodriza Acorazada', clase: 'Nodriza', num: 'J2', forma: 'nodriza', vida: 1800, escudo: 600, radio: 1.5, vel: 0.8, distIdeal: 6, dano: 16, ritmo: 2.0, invoca: 'biomeca', cadaInvoca: 6, puntos: 4500, color: '#FFB547', jefe: true, desc: 'Casco blindado del tamaño de un camión. Lanza enjambres de biomecas.' },
+  tormenta: { nombre: 'Nodriza Tormenta', clase: 'Nodriza', num: 'J3', forma: 'nodriza', vida: 2400, radio: 1.5, vel: 1.4, distIdeal: 8, dano: 12, ritmo: 1.0, rafaga: 3, invoca: 'platillo', cadaInvoca: 8, puntos: 6000, color: '#FF4D5E', jefe: true, desc: 'Dispara en ráfagas y llama a sus platillos.' },
+  madre: { nombre: 'Nodriza Madre', clase: 'Nodriza', num: 'J4', forma: 'nodriza', vida: 3200, escudo: 800, radio: 1.7, vel: 1.2, distIdeal: 7, dano: 15, ritmo: 1.2, rafaga: 3, invoca: 'defensor', cadaInvoca: 6, salta: true, puntos: 9000, color: '#B56BFF', jefe: true, desc: 'El origen de la invasión. Si la derribas, se acabó.' },
 };
 
 export const ZONAS = [
-  { id: 'salon', nombre: 'El Salón', desc: 'Empieza la plaga entre el sofá y la tele.', jefe: 'reina' },
-  { id: 'garaje', nombre: 'El Garaje', desc: 'Huele a gasolina y a chatarra con alas.', jefe: 'granEscarabajo' },
-  { id: 'azotea', nombre: 'La Azotea', desc: 'Antenas, tendederos y un cielo lleno de zumbidos.', jefe: 'tormentaMadre' },
-  { id: 'descampado', nombre: 'El Descampado', desc: 'Donde nace la plaga. Sin techo y sin excusas.', jefe: 'apagon' },
+  { id: 'salon', nombre: 'El Salón', desc: 'Las primeras sondas entran por la ventana.', jefe: 'vigia' },
+  { id: 'garaje', nombre: 'El Garaje', desc: 'Llegan los enjambres biomecánicos y los escudos dorados.', jefe: 'acorazada' },
+  { id: 'azotea', nombre: 'La Azotea', desc: 'Antenas, tendederos y un cielo lleno de anillos.', jefe: 'tormenta' },
+  { id: 'descampado', nombre: 'El Descampado', desc: 'Toda la flota invasora. Sin techo y sin excusas.', jefe: 'madre' },
 ];
 
 // Objetivos: eliminar (acaba con todas las oleadas), aguantar (sobrevive X s),
-// proteger (que no rompan la batería), jefe (derriba al jefe).
+// proteger (que no rompan la batería), jefe (derriba la nodriza).
 const o = (tipo, n, cada = 1.2) => ({ tipo, n, cada });
 
 export const MISIONES = [
-  // El Salón
-  { id: 's1', zona: 0, titulo: 'Bichos en el sofá', objetivo: 'eliminar', oleadas: [[o('zumbador', 3, 2)], [o('zumbador', 5, 1.6)]], brief: 'Tres zumbadores han aterrizado en tu salón. Que no lleguen a la nevera.' },
-  { id: 's2', zona: 0, titulo: 'Picor de avispa', objetivo: 'eliminar', oleadas: [[o('zumbador', 4, 1.6)], [o('avispa', 4, 1.4), o('zumbador', 2, 2)]], brief: 'Las avispas vienen directas a ti. Dispárales antes de que te piquen.' },
-  { id: 's3', zona: 0, titulo: 'Un minuto de gloria', objetivo: 'aguantar', tiempo: 60, oleadas: [[o('zumbador', 30, 2.2), o('avispa', 10, 5)]], brief: 'No paran de entrar por la ventana. Aguanta 60 segundos en pie.' },
-  { id: 's4', zona: 0, titulo: 'La batería del mando', objetivo: 'proteger', oleadas: [[o('zumbador', 6, 1.5)], [o('avispa', 6, 1.2), o('zumbador', 3, 2)]], brief: 'Van a por la batería que tienes delante. Si cae, se acabó la partida.' },
-  { id: 's5', zona: 0, titulo: 'Tábanos al acecho', objetivo: 'eliminar', oleadas: [[o('tabano', 3, 2)], [o('tabano', 3, 2), o('avispa', 5, 1.2)], [o('zumbador', 8, 1)]], brief: 'Los tábanos disparan desde lejos. Busca la mirilla.' },
-  { id: 's6', zona: 0, titulo: 'La Reina Chatarra', objetivo: 'jefe', jefe: 'reina', oleadas: [[o('zumbador', 4, 1.5)]], brief: 'La que manda en el salón. Grande, ruidosa y con hijos.' },
-  // El Garaje
-  { id: 'g1', zona: 1, titulo: 'Escarabajos blindados', objetivo: 'eliminar', oleadas: [[o('escarabajo', 2, 3), o('zumbador', 4, 1.5)], [o('escarabajo', 3, 2.5)]], brief: 'Llevan escudo. Rompe la coraza y luego el bicho.' },
-  { id: 'g2', zona: 1, titulo: 'Polillas a la luz', objetivo: 'eliminar', oleadas: [[o('polilla', 4, 1.8)], [o('polilla', 4, 1.5), o('tabano', 2, 2)]], brief: 'Las polillas saltan de sitio. Ojo con los parpadeos.' },
-  { id: 'g3', zona: 1, titulo: 'Hora punta', objetivo: 'aguantar', tiempo: 75, oleadas: [[o('zumbador', 25, 2), o('avispa', 15, 3.5), o('escarabajo', 4, 15)]], brief: 'El garaje es un hormiguero. 75 segundos sin caer.' },
-  { id: 'g4', zona: 1, titulo: 'La batería del coche', objetivo: 'proteger', oleadas: [[o('avispa', 8, 1)], [o('escarabajo', 2, 3), o('zumbador', 6, 1.2)], [o('avispa', 10, 0.8)]], brief: 'Sin batería no hay coche. Sin coche no hay vacaciones.' },
-  { id: 'g5', zona: 1, titulo: 'Enjambre mixto', objetivo: 'eliminar', oleadas: [[o('zumbador', 6, 1), o('avispa', 6, 1)], [o('tabano', 3, 1.5), o('polilla', 3, 1.5)], [o('escarabajo', 3, 2), o('avispa', 6, 0.8)]], brief: 'De todo un poco. Cambia de arma si hace falta.' },
-  { id: 'g6', zona: 1, titulo: 'El Gran Escarabajo', objetivo: 'jefe', jefe: 'granEscarabajo', oleadas: [[o('escarabajo', 2, 3)]], brief: 'Una coraza del tamaño de una lavadora. Paciencia y metralla.' },
-  // La Azotea
-  { id: 'a1', zona: 2, titulo: 'Cielo abierto', objetivo: 'eliminar', oleadas: [[o('tabano', 4, 1.5), o('zumbador', 6, 1)], [o('tabano', 6, 1.2)]], brief: 'Aquí arriba disparan desde todas partes. Gira sin miedo.' },
-  { id: 'a2', zona: 2, titulo: 'Tendedero peligroso', objetivo: 'proteger', oleadas: [[o('avispa', 10, 0.9)], [o('polilla', 5, 1.2), o('avispa', 6, 1)], [o('escarabajo', 3, 2)]], brief: 'La batería de la antena está en el tendedero. Defiéndela.' },
-  { id: 'a3', zona: 2, titulo: 'Tormenta seca', objetivo: 'aguantar', tiempo: 90, oleadas: [[o('tabano', 14, 5), o('avispa', 20, 3.5), o('zumbador', 20, 3)]], brief: 'Noventa segundos de chaparrón metálico.' },
-  { id: 'a4', zona: 2, titulo: 'Francotirador de antena', objetivo: 'eliminar', oleadas: [[o('tabano', 5, 1)], [o('polilla', 6, 1)], [o('tabano', 6, 0.8), o('escarabajo', 2, 3)]], brief: 'Se esconden lejos. La Aguja o la Farola son tus amigas.' },
-  { id: 'a5', zona: 2, titulo: 'Élite de chatarra', objetivo: 'eliminar', elite: true, oleadas: [[o('escarabajo', 3, 1.5), o('tabano', 3, 1.5)], [o('polilla', 6, 0.9), o('avispa', 8, 0.7)]], brief: 'Drones de élite: más vida y más mala leche.' },
-  { id: 'a6', zona: 2, titulo: 'La Tormenta Madre', objetivo: 'jefe', jefe: 'tormentaMadre', oleadas: [[o('tabano', 3, 2)]], brief: 'Dispara en ráfagas y llama a sus tábanos. Muévete.' },
-  // El Descampado
-  { id: 'd1', zona: 3, titulo: 'Sin techo', objetivo: 'eliminar', elite: true, oleadas: [[o('zumbador', 10, 0.7), o('avispa', 8, 0.8)], [o('tabano', 6, 1), o('escarabajo', 3, 2)]], brief: 'Campo abierto. Nada te cubre las espaldas.' },
-  { id: 'd2', zona: 3, titulo: 'Noche de polillas', objetivo: 'eliminar', elite: true, oleadas: [[o('polilla', 8, 0.9)], [o('polilla', 10, 0.7), o('avispa', 6, 1)]], brief: 'Parpadean, saltan y se ríen de ti. Que no se rían mucho.' },
-  { id: 'd3', zona: 3, titulo: 'El generador', objetivo: 'proteger', elite: true, oleadas: [[o('avispa', 12, 0.7)], [o('escarabajo', 4, 1.5), o('tabano', 4, 1.5)], [o('avispa', 14, 0.5)]], brief: 'El generador da luz a todo el barrio. Ni un rasguño.' },
-  { id: 'd4', zona: 3, titulo: 'Dos minutos', objetivo: 'aguantar', elite: true, tiempo: 120, oleadas: [[o('zumbador', 30, 3), o('avispa', 30, 3), o('tabano', 12, 9), o('escarabajo', 6, 18), o('polilla', 10, 11)]], brief: 'Todo lo que queda de la plaga, durante dos minutos.' },
-  { id: 'd5', zona: 3, titulo: 'La última oleada', objetivo: 'eliminar', elite: true, oleadas: [[o('zumbador', 8, 0.6), o('tabano', 4, 1)], [o('escarabajo', 4, 1.2), o('polilla', 6, 0.8)], [o('avispa', 16, 0.5)]], brief: 'Antes del jefe final, el ejército entero.' },
-  { id: 'd6', zona: 3, titulo: 'El Gran Apagón', objetivo: 'jefe', elite: true, jefe: 'apagon', oleadas: [[o('polilla', 4, 1.5), o('avispa', 4, 1.5)]], brief: 'El origen de la plaga. Si lo apagas, se acabó. Si no, apaga él.' },
+  // El Salón · sondas y platillos
+  { id: 's1', zona: 0, titulo: 'Visita en el sofá', objetivo: 'eliminar', oleadas: [[o('sonda', 3, 2)], [o('sonda', 5, 1.6)]], brief: 'Tres sondas exploran tu salón. Que no lleguen a la nevera.' },
+  { id: 's2', zona: 0, titulo: 'Platillos a la vista', objetivo: 'eliminar', oleadas: [[o('sonda', 4, 1.6)], [o('platillo', 3, 1.6), o('sonda', 2, 2)]], brief: 'Llegan los primeros platillos. Disparan desde lejos: prueba la mirilla.' },
+  { id: 's3', zona: 0, titulo: 'Un minuto de gloria', objetivo: 'aguantar', tiempo: 60, oleadas: [[o('sonda', 30, 2.2), o('platillo', 8, 6)]], brief: 'No paran de entrar por la ventana. Aguanta 60 segundos en pie.' },
+  { id: 's4', zona: 0, titulo: 'La batería del mando', objetivo: 'proteger', oleadas: [[o('sonda', 6, 1.5)], [o('platillo', 4, 1.6), o('sonda', 4, 1.4)]], brief: 'Van a por la batería que tienes delante. Si cae, se acabó la partida.' },
+  { id: 's5', zona: 0, titulo: 'Escuadrilla roja', objetivo: 'eliminar', oleadas: [[o('platillo', 3, 2)], [o('platillo', 4, 1.6), o('sonda', 5, 1.2)], [o('sonda', 8, 1)]], brief: 'Una formación de platillos de asalto. Gira rápido y no les des tregua.' },
+  { id: 's6', zona: 0, titulo: 'Nodriza Vigía', objetivo: 'jefe', jefe: 'vigia', oleadas: [[o('sonda', 4, 1.5)]], brief: 'La primera nave nodriza. Grande, lenta y no para de soltar sondas.' },
+  // El Garaje · + biomecas y protectores
+  { id: 'g1', zona: 1, titulo: 'Enjambre en el garaje', objetivo: 'eliminar', oleadas: [[o('biomeca', 4, 1.4), o('sonda', 3, 1.6)], [o('biomeca', 6, 1.1), o('platillo', 2, 2)]], brief: 'Los biomecas atacan en enjambre y van a por ti. Dispárales primero.' },
+  { id: 'g2', zona: 1, titulo: 'Escudos dorados', objetivo: 'eliminar', oleadas: [[o('protector', 2, 3), o('sonda', 4, 1.5)], [o('protector', 3, 2.5)]], brief: 'Los protectores llevan escudo. Rompe la coraza y luego el núcleo.' },
+  { id: 'g3', zona: 1, titulo: 'Hora punta', objetivo: 'aguantar', tiempo: 75, oleadas: [[o('sonda', 25, 2), o('biomeca', 15, 3.5), o('protector', 4, 15)]], brief: 'El garaje es un hormiguero de ovnis. 75 segundos sin caer.' },
+  { id: 'g4', zona: 1, titulo: 'La batería del coche', objetivo: 'proteger', oleadas: [[o('biomeca', 8, 1)], [o('protector', 2, 3), o('sonda', 6, 1.2)], [o('biomeca', 10, 0.8)]], brief: 'Sin batería no hay coche. Sin coche no hay vacaciones.' },
+  { id: 'g5', zona: 1, titulo: 'Flota mixta', objetivo: 'eliminar', oleadas: [[o('sonda', 6, 1), o('biomeca', 6, 1)], [o('platillo', 3, 1.5), o('protector', 2, 2)], [o('biomeca', 8, 0.8)]], brief: 'De todo un poco. Cambia de arma si hace falta.' },
+  { id: 'g6', zona: 1, titulo: 'Nodriza Acorazada', objetivo: 'jefe', jefe: 'acorazada', oleadas: [[o('protector', 2, 3)]], brief: 'Un casco blindado del tamaño de un camión. Paciencia y metralla.' },
+  // La Azotea · + defensores
+  { id: 'a1', zona: 2, titulo: 'Cielo abierto', objetivo: 'eliminar', oleadas: [[o('platillo', 4, 1.5), o('sonda', 6, 1)], [o('platillo', 6, 1.2)]], brief: 'Aquí arriba disparan desde todas partes. Gira sin miedo.' },
+  { id: 'a2', zona: 2, titulo: 'Anillos giratorios', objetivo: 'eliminar', oleadas: [[o('defensor', 4, 1.8)], [o('defensor', 4, 1.5), o('platillo', 2, 2)]], brief: 'Llegan los defensores: anillos que giran y saltan de sitio.' },
+  { id: 'a3', zona: 2, titulo: 'Tormenta seca', objetivo: 'aguantar', tiempo: 90, oleadas: [[o('platillo', 14, 5), o('biomeca', 20, 3.5), o('sonda', 20, 3)]], brief: 'Noventa segundos de chaparrón metálico.' },
+  { id: 'a4', zona: 2, titulo: 'Tendedero peligroso', objetivo: 'proteger', oleadas: [[o('biomeca', 10, 0.9)], [o('defensor', 5, 1.2), o('biomeca', 6, 1)], [o('protector', 3, 2)]], brief: 'La batería de la antena está en el tendedero. Defiéndela.' },
+  { id: 'a5', zona: 2, titulo: 'Élite orbital', objetivo: 'eliminar', elite: true, oleadas: [[o('protector', 3, 1.5), o('platillo', 3, 1.5)], [o('defensor', 6, 0.9), o('biomeca', 8, 0.7)]], brief: 'Ovnis de élite: más vida y más mala leche.' },
+  { id: 'a6', zona: 2, titulo: 'Nodriza Tormenta', objetivo: 'jefe', jefe: 'tormenta', oleadas: [[o('platillo', 3, 2)]], brief: 'Dispara en ráfagas y llama a sus platillos. Muévete.' },
+  // El Descampado · toda la flota
+  { id: 'd1', zona: 3, titulo: 'Sin techo', objetivo: 'eliminar', elite: true, oleadas: [[o('sonda', 10, 0.7), o('biomeca', 8, 0.8)], [o('platillo', 6, 1), o('protector', 3, 2)]], brief: 'Campo abierto. Nada te cubre las espaldas.' },
+  { id: 'd2', zona: 3, titulo: 'Noche de anillos', objetivo: 'eliminar', elite: true, oleadas: [[o('defensor', 8, 0.9)], [o('defensor', 10, 0.7), o('biomeca', 6, 1)]], brief: 'Giran, saltan y se ríen de ti. Que no se rían mucho.' },
+  { id: 'd3', zona: 3, titulo: 'El generador', objetivo: 'proteger', elite: true, oleadas: [[o('biomeca', 12, 0.7)], [o('protector', 4, 1.5), o('platillo', 4, 1.5)], [o('biomeca', 14, 0.5)]], brief: 'El generador da luz a todo el barrio. Ni un rasguño.' },
+  { id: 'd4', zona: 3, titulo: 'Dos minutos', objetivo: 'aguantar', elite: true, tiempo: 120, oleadas: [[o('sonda', 30, 3), o('biomeca', 30, 3), o('platillo', 12, 9), o('protector', 6, 18), o('defensor', 10, 11)]], brief: 'Toda la flota invasora, durante dos minutos.' },
+  { id: 'd5', zona: 3, titulo: 'La última flota', objetivo: 'eliminar', elite: true, oleadas: [[o('sonda', 8, 0.6), o('platillo', 4, 1)], [o('protector', 4, 1.2), o('defensor', 6, 0.8)], [o('biomeca', 16, 0.5)]], brief: 'Antes de la nodriza final, el ejército entero.' },
+  { id: 'd6', zona: 3, titulo: 'Nodriza Madre', objetivo: 'jefe', elite: true, jefe: 'madre', oleadas: [[o('defensor', 4, 1.5), o('biomeca', 4, 1.5)]], brief: 'El origen de la invasión. Si la derribas, se acabó. Si no, te derriba ella.' },
 ];
+
+// Misión donde aparece por primera vez cada ovni (para el sello «NUEVO»)
+export function primeraAparicion(tipo) {
+  const i = MISIONES.findIndex((m) => m.jefe === tipo || m.oleadas.flat().some((g) => g.tipo === tipo));
+  return i < 0 ? null : MISIONES[i].id;
+}
 
 export const OBJETIVOS = {
   eliminar: 'Elimina todas las oleadas',
   aguantar: 'Aguanta hasta que acabe el tiempo',
   proteger: 'Protege la batería',
-  jefe: 'Derriba al jefe',
+  jefe: 'Derriba la nave nodriza',
 };
 
 // Criterios de estrellas (iguales para todas las misiones, para que se entiendan a la primera)
