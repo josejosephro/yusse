@@ -1,0 +1,20 @@
+# CHISPAZO · enlace provisional y privado
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+AuthType Basic
+AuthName "CHISPAZO"
+AuthUserFile /home/USUARIO/domains/DOMINIO/public_html/.htpasswd
+Require valid-user
+
+<Files ".htpasswd">
+  Require all denied
+</Files>
+
+Header set Permissions-Policy "camera=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self)"
+Header set X-Robots-Tag "noindex, nofollow"
+AddType application/manifest+json .webmanifest
+<FilesMatch "\.(html|js|css|webmanifest)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>

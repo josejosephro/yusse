@@ -1,13 +1,13 @@
 // CHISPAZO · pantallas, controles y recorrido completo del modo Solo.
 import { ARMAS, TIPOS_ARMA, MEJORAS, MEJORA_MAX, precioMejora, EQUIPO, MOCHILA_MAX, PRECIO_MOCHILA, BLINDAJE_MAX,
-  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, ALIAS_DRONES, primeraAparicion, nivelDesdeXp, xpParaNivel } from './datos.js';
-import { dibujarOvni } from './ovnis.js';
-import * as A from './almacen.js';
-import * as S from './sensores.js';
-import { crearJuego } from './motor.js';
-import { iniciarAudio, setVolumen, sfx } from './audio.js';
-import { encenderCamara, apagarCamara } from './camara.js';
-import * as IA from './ia.js';
+  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, ALIAS_DRONES, primeraAparicion, nivelDesdeXp, xpParaNivel } from './datos.js?v=3';
+import { dibujarOvni } from './ovnis.js?v=3';
+import * as A from './almacen.js?v=3';
+import * as S from './sensores.js?v=3';
+import { crearJuego } from './motor.js?v=3';
+import { iniciarAudio, setVolumen, sfx } from './audio.js?v=3';
+import { encenderCamara, apagarCamara } from './camara.js?v=3';
+import * as IA from './ia.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -436,7 +436,14 @@ $('#btn-borrar').addEventListener('click', () => { if (confirm('¿Seguro? Se bor
 
 // ---------- instalación ----------
 if ('serviceWorker' in navigator && window.isSecureContext && !new URLSearchParams(location.search).has('sinsw')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const habiaControl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+  // si llega una versión nueva del juego, recarga una vez (salvo en mitad de una partida)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habiaControl || sessionStorage.getItem('chispazo-recargado')) return;
+    if (actual === 'partida') return;
+    sessionStorage.setItem('chispazo-recargado', '1'); location.reload();
+  });
 }
 
 // Ganchos para las pruebas automáticas

@@ -1,10 +1,10 @@
 // CHISPAZO · motor de la partida en solitario.
 // Los drones viven en coordenadas angulares alrededor del jugador (giro, altura, distancia)
 // y se dibujan encima de la imagen de la cámara según hacia dónde apunte el móvil.
-import { DRONES, JEFES, EQUIPO, JUGADOR, ALIAS_DRONES } from './datos.js';
-import { dibujarOvni } from './ovnis.js';
-import * as S from './sensores.js';
-import { sfx, vibrar } from './audio.js';
+import { DRONES, JEFES, EQUIPO, JUGADOR, ALIAS_DRONES } from './datos.js?v=3';
+import { dibujarOvni } from './ovnis.js?v=3';
+import * as S from './sensores.js?v=3';
+import { sfx, vibrar } from './audio.js?v=3';
 
 const { envolver } = S;
 const rnd = (a, b) => a + Math.random() * (b - a);
