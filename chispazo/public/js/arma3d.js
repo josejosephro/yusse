@@ -1,5 +1,6 @@
 // CHISPAZO · armas en 3D sencillo (cajas y cilindros) dibujadas en Canvas 2D.
 // El mismo modelo sirve para la vista en primera persona (con manos) y para el taller.
+import { dibujarArmaFP3D, dibujarArmaVista3D } from './tres3d.js?v=5';
 
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const mezcla = (a, b, k) => a + (b - a) * k;
@@ -276,6 +277,7 @@ function proyectarPunto(v, cam, extra = (w) => w) {
 
 // Vista en primera persona. estado: { t, retroceso 0..1, recarga 0..1 (o -1), fogonazo 0..1, balanceo {x,y} }
 export function dibujarArmaFP(ctx, W, H, arma, estado) {
+  const en3D = dibujarArmaFP3D(ctx, W, H, arma, estado); if (en3D) return en3D;
   const m = modeloArma(arma);
   if (!cacheManos.has(m)) cacheManos.set(m, manos(m));
   const mn = cacheManos.get(m);
@@ -350,6 +352,7 @@ export function dibujarArmaFP(ctx, W, H, arma, estado) {
 
 // Vista del taller: girando despacio, o de perfil en modo contorno.
 export function dibujarArmaVista(ctx, w, h, arma, o = {}) {
+  if (dibujarArmaVista3D(ctx, w, h, arma, o)) return;
   const m = modeloArma(arma);
   const giro = o.giro ?? (Math.PI / 2 - 0.55 + Math.sin((o.t || 0) * 0.6) * 0.35);
   const inclina = o.inclina ?? -0.2;

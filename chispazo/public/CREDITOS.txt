@@ -1,0 +1,37 @@
+CHISPAZO · Créditos de recursos de terceros
+==========================================
+
+Todo lo de esta lista es de uso libre. El resto del juego (código, textos, marca,
+dibujos de respaldo) es propio de CHISPAZO.
+
+MOTOR 3D
+- three.js (con GLTFLoader y RoomEnvironment) · Three.js Authors · Licencia MIT
+  https://threejs.org  ·  archivo: js/vendor/tres.min.js
+
+MODELOS 3D (carpeta modelos/)
+- Armas de fuego: "Ultimate Gun Pack" de Quaternius · CC0 (dominio público)
+  https://opengameart.org/content/low-poly-guns-pack
+- Armas de energía (rayo, chatarrero, apagon) y bote de la cegadora: "Blaster Kit" de Kenney · CC0
+  https://kenney.nl/assets/blaster-kit  (recoloreados con la paleta de CHISPAZO)
+- Lanzacohetes (petardo): "Low Poly Rocket Launcher" de Khairul Hidayat (khairul169) · CC0 en OpenGameArt (MIT en su README)
+  https://opengameart.org/content/low-poly-rocket-launcher
+- Granada: "MK2 Grenade" de LonesomeDucky · CC0 · https://opengameart.org/content/mk2-grenade
+- Cohete: "Mini Rocket" de David · CC0 · https://opengameart.org/content/mini-rocket
+- Ovnis (formas base; colores y detalles propios):
+  · Sonda: "UFO" de Savino · CC0 · https://opengameart.org/content/ufo
+  · Platillo: "Low Poly 3D Flying Saucer" de Agile · CC0 · https://opengameart.org/content/low-poly-3d-flying-saucer-model
+  · Biomeca: "UFO" de JeremyWoods · CC0 · https://opengameart.org/content/ufo-1
+  · Defensor: "UFO" de RayB2 · CC0 · https://opengameart.org/content/ufo-2
+  · Protector y naves nodriza: "UFO Saucer" de Tech · CC0 · https://opengameart.org/content/ufo-saucer
+
+SONIDOS (carpeta sfx/, recortados y normalizados)
+- Disparos reales: "The Free Firearm Sound Library" de Ben Jaszczak y otros · CC0
+  https://opengameart.org/content/the-free-firearm-sound-library
+- Recargas: "Gun Reload Sounds" de SpringySpringo · CC0 · https://opengameart.org/content/gun-reload-sounds
+- Recarga de pistola: "Handgun Reload Sound Effect" de zer0_sol · CC0 · https://opengameart.org/content/handgun-reload-sound-effect
+- Explosión grande: "Chunky Explosion" de Joth · CC0 · https://opengameart.org/content/chunky-explosion
+- Explosión corta (cegadora): "Explosion" de TinyWorlds · CC0 · https://opengameart.org/content/explosion-0
+- Láseres, impactos, escudos, explosiones de ovnis y propulsor: "Sci-Fi Sounds" e "Impact Sounds" de Kenney · CC0
+  https://kenney.nl/assets/sci-fi-sounds  ·  https://kenney.nl/assets/impact-sounds
+
+Gracias a todos estos autores por compartir su trabajo.

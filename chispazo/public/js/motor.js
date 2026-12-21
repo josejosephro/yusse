@@ -1,11 +1,12 @@
 // CHISPAZO · motor de la partida en solitario.
 // Los drones viven en coordenadas angulares alrededor del jugador (giro, altura, distancia)
 // y se dibujan encima de la imagen de la cámara según hacia dónde apunte el móvil.
-import { DRONES, JEFES, EQUIPO, JUGADOR, ALIAS_DRONES } from './datos.js?v=4';
-import { dibujarOvni } from './ovnis.js?v=4';
-import { dibujarArmaFP } from './arma3d.js?v=4';
-import * as S from './sensores.js?v=4';
-import { sfx, vibrar } from './audio.js?v=4';
+import { DRONES, JEFES, EQUIPO, JUGADOR, ALIAS_DRONES } from './datos.js?v=5';
+import { dibujarOvni } from './ovnis.js?v=5';
+import { dibujarArmaFP } from './arma3d.js?v=5';
+import { dibujarEquipo3D, precargar } from './tres3d.js?v=5';
+import * as S from './sensores.js?v=5';
+import { sfx, vibrar } from './audio.js?v=5';
 
 const { envolver } = S;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -24,12 +25,17 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     municion: arma.cargador, cargador: arma.cargador, recargando: 0, cd: 0, quiere: 0, rafaga: 0, gatillo: false, zoom: false, zoomF: 1,
     cargas: { ...cargas },
     oleada: 0, oleadas: mision.oleadas.length, cola: [], pausaOleada: 0,
-    drones: [], balas: [], efectos: [], textos: [], trazos: [], granadas: [], cohetes: [],
+    drones: [], balas: [], efectos: [], textos: [], trazos: [], granadas: [], cohetes: [], cegadoras: [],
     bateria: mision.objetivo === 'proteger' ? { yaw: 0, pitch: -0.2, dist: 3.2, vida: 300, max: 300 } : null,
     jefe: null, flash: 0, danoFx: 0, avisoVidaBaja: false, avisoMitad: false, avisoBateria: false,
     tiempoLimite: mision.tiempo || 0,
     retroceso: 0, fogonazo: 0, boca: null, balanceo: { x: 0, y: 0 }, vistaPrev: null,
   };
+
+  // modelos 3D que va a necesitar la partida (se cargan en segundo plano)
+  { const formas = new Set(); for (const ol of mision.oleadas) for (const g of ol) formas.add((DRONES[ALIAS_DRONES[g.tipo] || g.tipo] || {}).forma);
+    const arch = { sonda: 'ovni_sonda', platillo: 'ovni_platillo', biomeca: 'ovni_biomeca', protector: 'ovni_protector', defensor: 'ovni_defensor' };
+    precargar([arma.id, 'granada', 'cohete', 'cegadora', 'ovni_protector', ...[...formas].map((f) => arch[f]).filter(Boolean)]); }
 
   // ---------- tamaño ----------
   function ajustar() {
@@ -155,7 +161,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     const disp = arma.dispersion * (st.zoom ? 0.35 : 1);
     const balas = arma.tipo === 'escopeta' ? arma.perdigones : 1;
     let acerto = false;
-    if (arma.tipo !== 'rayo' || st.disparos % 3 === 0) sfx.disparo(arma.tipo);
+    if (arma.tipo !== 'rayo' || st.disparos % 3 === 0) sfx.disparo(arma.tipo, arma.id);
     for (let i = 0; i < balas; i++) {
       const ang = rnd(0, Math.PI * 2), r = Math.sqrt(Math.random()) * disp;
       const yaw = v.yaw + Math.cos(ang) * r, pitch = v.pitch + Math.sin(ang) * r;
@@ -196,7 +202,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
 
   function recargar() {
     if (st.recargando > 0 || st.municion >= arma.cargador) return;
-    st.recargando = arma.recarga; st.rafaga = 0; sfx.recarga();
+    st.recargando = arma.recarga; st.rafaga = 0; sfx.recarga(arma.tipo);
   }
 
   function explotar(yaw, pitch, dist, dano, area, grande = true) {
@@ -220,9 +226,15 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       const b = buscarBlanco(v.yaw, v.pitch, 0.07);
       const dist = b && b.tipo === 'dron' ? b.obj.dist : 15;
       st.cohetes.push({ yaw: v.yaw, pitch: v.pitch, objetivo: b && b.tipo === 'dron' ? b.obj : null, dist: 0.5, hasta: dist });
-      sfx.disparo('explosiva');
+      sfx.cohete();
     }
-    if (k === 'cegadora') {
+    if (k === 'cegadora') { st.cegadoras.push({ yaw: v.yaw, pitch: v.pitch, t: 0.45, max: 0.45 }); sfx.carga(); }
+    return true;
+  }
+  // la cegadora estalla al llegar: deja fritos a los ovnis que tienes delante
+  function cegar(e) {
+    const v = S.getVista();
+    {
       st.flash = 1; sfx.cegadora(); vibrar([30, 40, 30]);
       for (const d of st.drones) {
         const p = proyectar(d.yaw, d.pitch, v, st.zoomF);
@@ -230,7 +242,6 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       }
       for (const b of st.balas) { const p = proyectar(b.yaw, b.pitch, v, st.zoomF); if (p.x > -50 && p.x < W + 50 && p.y > -50 && p.y < H + 50) b.muerta = true; }
     }
-    return true;
   }
 
   // ---------- daño al jugador ----------
@@ -366,6 +377,8 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     // granadas y cohetes
     for (const g of st.granadas) { g.t -= dt; if (g.t <= 0) { g.fin = true; explotar(g.yaw, g.pitch, 6, EQUIPO.granada.dano, EQUIPO.granada.area); } }
     st.granadas = st.granadas.filter((g) => !g.fin);
+    for (const c of st.cegadoras) { c.t -= dt; if (c.t <= 0) { c.fin = true; cegar(EQUIPO.cegadora); } }
+    st.cegadoras = st.cegadoras.filter((c) => !c.fin);
     for (const c of st.cohetes) {
       c.dist += 32 * dt;
       if (c.objetivo && c.objetivo.vivo) { c.yaw = c.objetivo.yaw; c.pitch = c.objetivo.pitch; c.hasta = c.objetivo.dist; }
@@ -465,6 +478,14 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     ['FRENTE', 'DERECHA', 'ESPALDA', 'IZQUIERDA'].forEach((n, i) => { const p = proyectar(i * Math.PI / 2, 0, v, z); if (p.x > -50 && p.x < W + 50) ctx.fillText(n, p.x, horizonte + 22); });
   }
 
+  // objeto lanzado: sale de abajo, hace un arco y cae donde apuntabas (k: 0..1 del vuelo)
+  function lanzado(k3, p, k, tamFinal) {
+    const x0 = W * 0.62, y0 = H + 30; const kk = Math.min(1, k);
+    const x = x0 + (p.x - x0) * kk, y = y0 + (p.y - y0) * kk - Math.sin(kk * Math.PI) * H * 0.18;
+    const tam = 90 + (tamFinal - 90) * kk;
+    return dibujarEquipo3D(ctx, k3, x, y, tam, st.t * (kk < 1 ? 2.2 : 0.4));
+  }
+
   function dibujarDron(d, v, z) {
     const p = proyectar(d.yaw, d.pitch, v, z);
     const r = radioAng(d) * p.p;
@@ -551,13 +572,20 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       const p = proyectar(g.yaw, g.pitch, v, z); const k = 1 - g.t / g.max;
       ctx.strokeStyle = C.ambar; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.arc(p.x, p.y, EQUIPO.granada.area * p.p * (0.4 + 0.6 * k), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = Math.sin(st.t * 30) > 0 ? C.magenta : C.ambar; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
+      const vuelo = Math.min(1, (g.max - g.t) / 0.4);
+      if (!lanzado('granada', p, vuelo, 24)) { ctx.fillStyle = Math.sin(st.t * 30) > 0 ? C.magenta : C.ambar; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill(); }
+      else if (vuelo >= 1 && Math.sin(st.t * 30) > 0) { ctx.fillStyle = C.magenta; ctx.beginPath(); ctx.arc(p.x, p.y - 12, 3, 0, Math.PI * 2); ctx.fill(); }
     }
+    for (const c of st.cegadoras) { const p = proyectar(c.yaw, c.pitch, v, z); lanzado('cegadora', p, 1 - c.t / c.max, 22); }
     // cohetes
     for (const c of st.cohetes) {
       const p = proyectar(c.yaw, c.pitch, v, z); const k = c.dist / Math.max(1, c.hasta);
       const x = W / 2 + (p.x - W / 2) * k, y = H - (H - p.y) * k;
-      ctx.fillStyle = C.ambar; ctx.beginPath(); ctx.arc(x, y, 10 * (1 - k) + 4, 0, Math.PI * 2); ctx.fill();
+      const tam = 70 * (1 - k) + 12;
+      const g = ctx.createRadialGradient(x, y + tam * 0.25, 0, x, y + tam * 0.25, tam * 0.7);
+      g.addColorStop(0, 'rgba(255,250,220,.95)'); g.addColorStop(0.35, 'rgba(255,176,32,.7)'); g.addColorStop(1, 'rgba(255,90,20,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y + tam * 0.25, tam * 0.7, 0, Math.PI * 2); ctx.fill();
+      if (!dibujarEquipo3D(ctx, 'cohete', x, y, tam, st.t * 3)) { ctx.fillStyle = C.ambar; ctx.beginPath(); ctx.arc(x, y, 10 * (1 - k) + 4, 0, Math.PI * 2); ctx.fill(); }
     }
 
     // efectos
@@ -730,6 +758,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       for (const d of st.drones) d.yaw = envolver(d.yaw + delta);
       for (const b of st.balas) b.yaw = envolver(b.yaw + delta);
       for (const g of st.granadas) g.yaw = envolver(g.yaw + delta);
+      for (const g of st.cegadoras) g.yaw = envolver(g.yaw + delta);
       if (st.bateria) st.bateria.yaw = envolver(st.bateria.yaw + delta);
     },
   };

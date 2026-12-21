@@ -22,8 +22,9 @@ def poner(ruta, patron, repl):
 
 for js in (PUB / 'js').glob('*.js'):
     poner(js.relative_to(PUB), r"(from '\./[a-z0-9]+\.js)(\?v=\d+)?'", lambda m: f"{m.group(1)}{q}'")
+    poner(js.relative_to(PUB), r"const V = '\?v=\d+'", f"const V = '{q}'")
 poner('index.html', r'(href="css/estilo\.css)(\?v=\d+)?"', lambda m: f'{m.group(1)}{q}"')
 poner('index.html', r'(src="js/app\.js)(\?v=\d+)?"', lambda m: f'{m.group(1)}{q}"')
 poner('sw.js', r"chispazo-v\d+", f"chispazo-v{nueva}")
-poner('sw.js', r"'((?:js|css)/[a-z0-9]+\.(?:js|css))(\?v=\d+)?'", lambda m: f"'{m.group(1)}{q}'")
+poner('sw.js', r"'((?:js|css)/[a-z0-9/.]+?\.(?:js|css))(\?v=\d+)?'", lambda m: f"'{m.group(1)}{q}'")
 print(f'Versión {actual} -> {nueva}')

@@ -163,6 +163,8 @@ small { color: var(--gris); }
 .eq { width: 56px; height: 56px; border-radius: 16px; background: rgba(8,20,30,.8); border: 2px solid var(--ambar); font-size: 24px; position: relative; }
 .eq i { position: absolute; right: -6px; top: -6px; background: var(--magenta); color: #fff; font-style: normal; font-weight: 900; font-size: 12px; min-width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center; }
 .eq.vacio { opacity: .35; border-color: var(--gris); }
+.eq span canvas { width: 44px; height: 44px; display: block; margin: auto; pointer-events: none; }
+.eq-ico canvas { width: 34px; height: 34px; vertical-align: middle; margin: -8px 2px -8px -4px; }
 .hud-gatillos { grid-area: gat; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .btn-zoom { width: 62px; height: 62px; border-radius: 50%; background: rgba(8,20,30,.8); border: 3px solid var(--hueso); font-size: 26px; }
 .btn-zoom.on { background: var(--hueso); }

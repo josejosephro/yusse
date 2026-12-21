@@ -1,6 +1,7 @@
 // CHISPAZO · dibujo de los ovnis invasores (vectorial, sin imágenes).
 // Cada función dibuja centrada en (0,0) con radio r. t = tiempo propio, k = carga del disparo (0..1).
 
+import { spriteOvni, dibujarSpriteOvni } from './tres3d.js?v=5';
 const metal = (ctx, r, claro = '#d6dee6', medio = '#6b7a88', oscuro = '#26313b') => {
   const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.05, 0, 0, r * 1.05);
   g.addColorStop(0, claro); g.addColorStop(0.45, medio); g.addColorStop(1, oscuro);
@@ -209,6 +210,14 @@ export function dibujarOvni(ctx, x, y, r, info, { t = 0, k = 0, golpe = 0, escud
   if (k > 0) { // aviso de disparo: anillo que se cierra
     ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.25 + 0.6 * k; ctx.lineWidth = Math.max(2, r * 0.06);
     ctx.beginPath(); ctx.arc(0, 0, r * (2 - k), 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  const s3 = spriteOvni(info.forma, info.color);
+  if (s3) {   // modelo 3D: halo de color, la nave girando y el destello del golpe
+    brillo(ctx, 0, r * 0.35, r * 1.25, info.color, 0.35 + k * 0.4);
+    dibujarSpriteOvni(ctx, s3, 0, 0, r * (info.forma === 'nodriza' ? 1.25 : 1), t, info.forma === 'nodriza' ? 0.12 : 0.35, golpe);
+    if (k > 0) brillo(ctx, 0, 0, r * (0.5 + k * 0.6), '#ffffff', k * 0.8);
+    if (escudoFrac > 0) panal(ctx, r * 1.4, info.forma === 'protector' ? info.color : '#FFB547', t, escudoFrac);
+    ctx.restore(); return;
   }
   f(ctx, r, info.color, t, k, escudoFrac);
   if (info.forma !== 'protector' && escudoFrac > 0) panal(ctx, r * 1.4, '#FFB547', t, escudoFrac);

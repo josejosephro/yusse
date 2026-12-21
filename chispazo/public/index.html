@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icono-192.png">
-  <link rel="stylesheet" href="css/estilo.css?v=4">
+  <link rel="stylesheet" href="css/estilo.css?v=5">
 </head>
 <body>
   <!-- 1 · Arranque -->
@@ -137,9 +137,9 @@
           <button class="mini" id="btn-recargar">Recargar</button>
         </div>
         <div class="hud-equipo">
-          <button class="eq" data-eq="granada"><span>💣</span><i></i></button>
-          <button class="eq" data-eq="cohete"><span>🚀</span><i></i></button>
-          <button class="eq" data-eq="cegadora"><span>✨</span><i></i></button>
+          <button class="eq" data-eq="granada"><span data-eqico="granada">💣</span><i></i></button>
+          <button class="eq" data-eq="cohete"><span data-eqico="cohete">🚀</span><i></i></button>
+          <button class="eq" data-eq="cegadora"><span data-eqico="cegadora">✨</span><i></i></button>
         </div>
         <div class="hud-gatillos">
           <button class="btn-zoom" id="btn-zoom" aria-label="Mirilla">🔍</button>
@@ -222,7 +222,7 @@
         <p class="nota">En el navegador, abre el menú y pulsa «Añadir a pantalla de inicio». Funciona sin conexión.</p>
       </div>
       <button class="btn btn-peligro ancho" id="btn-borrar">Borrar mi progreso</button>
-      <p class="nota centro">CHISPAZO · versión 1.0</p>
+      <p class="nota centro">CHISPAZO · versión 1.1 · <a href="CREDITOS.txt" target="_blank" rel="noopener" style="color:var(--cian)">Créditos de modelos 3D y sonidos</a></p>
     </div>
   </section>
 
@@ -236,6 +236,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

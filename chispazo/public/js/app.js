@@ -1,14 +1,15 @@
 // CHISPAZO · pantallas, controles y recorrido completo del modo Solo.
 import { ARMAS, TIPOS_ARMA, MEJORAS, MEJORA_MAX, precioMejora, EQUIPO, MOCHILA_MAX, PRECIO_MOCHILA, BLINDAJE_MAX,
-  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, ALIAS_DRONES, primeraAparicion, nivelDesdeXp, xpParaNivel } from './datos.js?v=4';
-import { dibujarOvni } from './ovnis.js?v=4';
-import { dibujarArmaVista } from './arma3d.js?v=4';
-import * as A from './almacen.js?v=4';
-import * as S from './sensores.js?v=4';
-import { crearJuego } from './motor.js?v=4';
-import { iniciarAudio, setVolumen, sfx } from './audio.js?v=4';
-import { encenderCamara, apagarCamara } from './camara.js?v=4';
-import * as IA from './ia.js?v=4';
+  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, ALIAS_DRONES, primeraAparicion, nivelDesdeXp, xpParaNivel } from './datos.js?v=5';
+import { dibujarOvni } from './ovnis.js?v=5';
+import { dibujarArmaVista } from './arma3d.js?v=5';
+import { iniciar3D, alCargar, iconoEquipo, precargar } from './tres3d.js?v=5';
+import * as A from './almacen.js?v=5';
+import * as S from './sensores.js?v=5';
+import { crearJuego } from './motor.js?v=5';
+import { iniciarAudio, setVolumen, sfx } from './audio.js?v=5';
+import { encenderCamara, apagarCamara } from './camara.js?v=5';
+import * as IA from './ia.js?v=5';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -156,13 +157,38 @@ function abrirMision(m) {
 }
 $('#perm-volver').addEventListener('click', () => ir('campana'));
 
+// Siluetas de las armas (lista del taller y permiso de misión). Se repintan cuando llega su modelo 3D.
+function pintarContornos() {
+  $$('canvas[data-contorno]').forEach((c) => {
+    const g = c.getContext('2d'); const x = ARMAS.find((y) => y.id === c.dataset.contorno); if (!x) return;
+    g.clearRect(0, 0, c.width, c.height);
+    dibujarArmaVista(g, c.width, c.height, x, { giro: Math.PI / 2, inclina: 0, contorno: true, fondo: '#070D14', grosor: 1.6 });
+  });
+}
+// Iconos 3D del equipo (granada, cohete y cegadora) en el taller y en los botones de la partida
+function ponerIconosEquipo() {
+  $$('[data-eqico]').forEach((el) => {
+    if (el.querySelector('canvas')) return;
+    const ic = iconoEquipo(el.dataset.eqico, 96); if (!ic) return;
+    const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(ic, 0, 0);
+    el.textContent = ''; el.appendChild(c);
+  });
+}
+let repintarPendiente = false;
+alCargar(() => {
+  if (repintarPendiente) return; repintarPendiente = true;
+  requestAnimationFrame(() => { repintarPendiente = false; pintarContornos(); ponerIconosEquipo(); });
+});
+iniciar3D().then(() => precargar(['granada', 'cohete', 'cegadora']));
+
 function pintarArmaElegida() {
   const p = A.perfil();
   const a = A.armaFinal(p.armaEquipada);
   $('#perm-arma').innerHTML = `<canvas id="perm-arma-dib" width="240" height="120"></canvas>
     <div><small>Arma</small><b>${esc(a.nombre)}</b><small>«${esc(a.alias || '')}» · ${esc(TIPOS_ARMA[a.tipo])}</small></div>
     <button class="arm-btn peq" id="btn-cambiar-arma">Cambiar</button>`;
-  dibujarArmaVista($('#perm-arma-dib').getContext('2d'), 240, 120, a, { giro: Math.PI / 2, inclina: 0, contorno: true, fondo: '#070D14', grosor: 1.6 });
+  $('#perm-arma-dib').dataset.contorno = a.id;
+  pintarContornos();
   $('#btn-cambiar-arma').addEventListener('click', () => { sfx.click(); volverTaller = 'permisos'; armaVista = p.armaEquipada; pestana = 'armas'; $$('.pest').forEach((x) => x.classList.toggle('activa', x.dataset.pest === 'armas')); ir('arsenal'); });
 }
 
@@ -424,10 +450,7 @@ function pintarTaller() {
       }).join('')}</div>
       <div class="arm-accion">${accion}</div>
     </div>`;
-    $$('#ars-lista canvas[data-contorno]').forEach((c) => {
-      const g = c.getContext('2d'); const x = ARMAS.find((y) => y.id === c.dataset.contorno);
-      dibujarArmaVista(g, c.width, c.height, x, { giro: Math.PI / 2, inclina: 0, contorno: true, fondo: '#070D14', grosor: 1.6 });
-    });
+    pintarContornos();
     { const l = $('#ars-lista .arm-lista'), c = $('#ars-lista .arm-carta.sel'); if (l && c) l.scrollLeft = c.offsetLeft - l.clientWidth / 2 + c.clientWidth / 2; }
     const lienzo = $('#arm-render'); const g = lienzo.getContext('2d'); const t0 = performance.now();
     const paso = (ahora) => {
@@ -440,13 +463,14 @@ function pintarTaller() {
   } else {
     const c = A.cargasEquipo();
     $('#ars-lista').innerHTML = `
-      ${Object.entries(EQUIPO).map(([k, e]) => `<div class="arma-ficha"><header><b>${e.icono} ${esc(e.nombre)}</b><small>${c[k]} por misión</small></header><p>${esc(e.desc)}</p></div>`).join('')}
+      ${Object.entries(EQUIPO).map(([k, e]) => `<div class="arma-ficha"><header><b><span class="eq-ico" data-eqico="${k}">${e.icono}</span> ${esc(e.nombre)}</b><small>${c[k]} por misión</small></header><p>${esc(e.desc)}</p></div>`).join('')}
       <div class="arma-ficha"><header><b>🎒 Mochila</b><span class="puntitos">${'●'.repeat(p.mochila)}${'○'.repeat(MOCHILA_MAX - p.mochila)}</span></header>
         <p>Una carga más de cada equipo especial por misión.</p>
         <div class="acciones">${p.mochila >= MOCHILA_MAX ? '<span class="btn btn-sec" style="pointer-events:none">Al máximo</span>' : `<button class="btn btn-principal" id="btn-mochila" ${p.voltios < PRECIO_MOCHILA[p.mochila] ? 'disabled' : ''}>Mejorar · ${PRECIO_MOCHILA[p.mochila]} ⚡</button>`}</div></div>
       <div class="arma-ficha"><header><b>🛡️ Blindaje</b><span class="puntitos">${'●'.repeat(p.blindaje)}${'○'.repeat(BLINDAJE_MAX - p.blindaje)}</span></header>
         <p>+20 de vida por nivel.</p>
         <div class="acciones">${p.blindaje >= BLINDAJE_MAX ? '<span class="btn btn-sec" style="pointer-events:none">Al máximo</span>' : `<button class="btn btn-principal" id="btn-blindaje" ${p.voltios < PRECIO_BLINDAJE[p.blindaje] ? 'disabled' : ''}>Mejorar · ${PRECIO_BLINDAJE[p.blindaje]} ⚡</button>`}</div></div>`;
+    ponerIconosEquipo();
     $('#btn-mochila')?.addEventListener('click', () => { if (A.comprarMochila() === 'ok') { sfx.recarga(); toast('¡Mochila mejorada!'); } pintarTaller(); });
     $('#btn-blindaje')?.addEventListener('click', () => { if (A.comprarBlindaje() === 'ok') { sfx.recarga(); toast('¡Blindaje mejorado!'); } pintarTaller(); });
   }

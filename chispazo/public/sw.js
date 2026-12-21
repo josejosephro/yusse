@@ -1,7 +1,7 @@
 // CHISPAZO · funciona sin conexión una vez cargado.
-const VERSION = 'chispazo-v4';
-const BASICOS = ['./', 'index.html', 'css/estilo.css?v=4', 'manifest.webmanifest', 'img/icono.svg', 'img/icono-192.png',
-  'js/app.js?v=4', 'js/datos.js?v=4', 'js/almacen.js?v=4', 'js/sensores.js?v=4', 'js/motor.js?v=4', 'js/audio.js?v=4', 'js/camara.js?v=4', 'js/ia.js?v=4', 'js/ovnis.js?v=4', 'js/arma3d.js?v=4'];
+const VERSION = 'chispazo-v5';
+const BASICOS = ['./', 'index.html', 'css/estilo.css?v=5', 'manifest.webmanifest', 'img/icono.svg', 'img/icono-192.png',
+  'js/app.js?v=5', 'js/datos.js?v=5', 'js/almacen.js?v=5', 'js/sensores.js?v=5', 'js/motor.js?v=5', 'js/audio.js?v=5', 'js/camara.js?v=5', 'js/ia.js?v=5', 'js/ovnis.js?v=5', 'js/arma3d.js?v=5', 'js/tres3d.js?v=5', 'js/vendor/tres.min.js?v=5'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASICOS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
