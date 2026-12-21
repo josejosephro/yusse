@@ -1,13 +1,14 @@
 // CHISPAZO · pantallas, controles y recorrido completo del modo Solo.
 import { ARMAS, TIPOS_ARMA, MEJORAS, MEJORA_MAX, precioMejora, EQUIPO, MOCHILA_MAX, PRECIO_MOCHILA, BLINDAJE_MAX,
-  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, ALIAS_DRONES, primeraAparicion, nivelDesdeXp, xpParaNivel } from './datos.js?v=3';
-import { dibujarOvni } from './ovnis.js?v=3';
-import * as A from './almacen.js?v=3';
-import * as S from './sensores.js?v=3';
-import { crearJuego } from './motor.js?v=3';
-import { iniciarAudio, setVolumen, sfx } from './audio.js?v=3';
-import { encenderCamara, apagarCamara } from './camara.js?v=3';
-import * as IA from './ia.js?v=3';
+  PRECIO_BLINDAJE, ZONAS, MISIONES, OBJETIVOS, ESTRELLAS, DRONES, JEFES, ALIAS_DRONES, primeraAparicion, nivelDesdeXp, xpParaNivel } from './datos.js?v=4';
+import { dibujarOvni } from './ovnis.js?v=4';
+import { dibujarArmaVista } from './arma3d.js?v=4';
+import * as A from './almacen.js?v=4';
+import * as S from './sensores.js?v=4';
+import { crearJuego } from './motor.js?v=4';
+import { iniciarAudio, setVolumen, sfx } from './audio.js?v=4';
+import { encenderCamara, apagarCamara } from './camara.js?v=4';
+import * as IA from './ia.js?v=4';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -25,8 +26,10 @@ function ir(id) {
   if (id === actual) return;
   $$('.pantalla').forEach((p) => p.classList.toggle('activa', p.id === id));
   actual = id;
-  const r = { inicio: pintarInicio, campana: pintarCampana, arsenal: pintarTaller, records: pintarRecords, ajustes: pintarAjustes, archivo: pintarArchivo }[id];
+  const r = { inicio: pintarInicio, campana: pintarCampana, arsenal: pintarTaller, records: pintarRecords, ajustes: pintarAjustes, archivo: pintarArchivo, permisos: () => misionSel && pintarArmaElegida() }[id];
   if (id !== 'archivo' && id !== 'permisos') pararMiniaturas();
+  if (id !== 'arsenal') pararTaller();
+  if (id === 'inicio') volverTaller = 'inicio';
   if (r) r();
 }
 document.addEventListener('click', (e) => {
@@ -156,9 +159,11 @@ $('#perm-volver').addEventListener('click', () => ir('campana'));
 function pintarArmaElegida() {
   const p = A.perfil();
   const a = A.armaFinal(p.armaEquipada);
-  $('#perm-arma').innerHTML = `<div><small>Arma</small><br><b>${esc(a.nombre)}</b> <small>${esc(TIPOS_ARMA[a.tipo])}</small></div>
-    <select id="sel-arma">${p.armas.map((id) => `<option value="${id}" ${id === p.armaEquipada ? 'selected' : ''}>${esc(A.arma(id).nombre)}</option>`).join('')}</select>`;
-  $('#sel-arma').addEventListener('change', (e) => { A.equipar(e.target.value); pintarArmaElegida(); });
+  $('#perm-arma').innerHTML = `<canvas id="perm-arma-dib" width="240" height="120"></canvas>
+    <div><small>Arma</small><b>${esc(a.nombre)}</b><small>«${esc(a.alias || '')}» · ${esc(TIPOS_ARMA[a.tipo])}</small></div>
+    <button class="arm-btn peq" id="btn-cambiar-arma">Cambiar</button>`;
+  dibujarArmaVista($('#perm-arma-dib').getContext('2d'), 240, 120, a, { giro: Math.PI / 2, inclina: 0, contorno: true, fondo: '#070D14', grosor: 1.6 });
+  $('#btn-cambiar-arma').addEventListener('click', () => { sfx.click(); volverTaller = 'permisos'; armaVista = p.armaEquipada; pestana = 'armas'; $$('.pest').forEach((x) => x.classList.toggle('activa', x.dataset.pest === 'armas')); ir('arsenal'); });
 }
 
 $('#btn-listo').addEventListener('click', async () => {
@@ -351,31 +356,87 @@ let pestana = 'armas';
 $$('.pest').forEach((b) => b.addEventListener('click', () => { pestana = b.dataset.pest; $$('.pest').forEach((x) => x.classList.toggle('activa', x === b)); pintarTaller(); }));
 
 const MAXS = { dano: 150, cadencia: 20, cargador: 100, recarga: 3.2 };
+let armaVista = null;      // arma que se está mirando en el taller
+let volverTaller = 'inicio';
+let rafTaller = 0;
+function pararTaller() { cancelAnimationFrame(rafTaller); rafTaller = 0; }
+const ICONOS_MEJORA = { dano: '✹', cargador: '▮▮', recarga: '↻', cadencia: '≫' };
+
+function barrasStats(base, fin) {
+  const filas = [
+    ['Daño', (base.dano * (base.perdigones || 1)) / MAXS.dano, (fin.dano * (fin.perdigones || 1)) / MAXS.dano],
+    ['Cadencia', base.cadencia / MAXS.cadencia, fin.cadencia / MAXS.cadencia],
+    ['Precisión', 1 - Math.min(1, base.dispersion / 0.1), 1 - Math.min(1, fin.dispersion / 0.1)],
+    ['Cargador', base.cargador / MAXS.cargador, fin.cargador / MAXS.cargador],
+    ['Recarga', 1 - base.recarga / MAXS.recarga, 1 - fin.recarga / MAXS.recarga],
+  ];
+  return filas.map(([k, v0, v1]) => {
+    const a = Math.max(0.04, Math.min(1, v0)), b = Math.max(a, Math.min(1, v1));
+    const seg = Math.round(a * 10);
+    return `<div class="arm-fila"><span>${k}</span><div class="arm-barra">
+      <div class="arm-seg">${Array.from({ length: 10 }, (_, i) => `<i class="${i < seg ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="arm-linea" style="width:${(b * 100).toFixed(1)}%"></div><b class="arm-marca" style="left:${(b * 100).toFixed(1)}%"></b></div></div>`;
+  }).join('');
+}
+
 function pintarTaller() {
   const p = A.perfil(); $('#ars-voltios').textContent = p.voltios;
+  $('#arsenal .volver').dataset.ir = volverTaller;
   const n = A.nivel();
+  pararTaller();
   if (pestana === 'armas') {
-    $('#ars-lista').innerHTML = ARMAS.map((base) => {
-      const tiene = p.armas.includes(base.id); const a = tiene ? A.armaFinal(base.id) : base;
-      const m = p.mejoras[base.id] || {};
-      const danoTot = a.dano * (a.perdigones || 1);
-      const st = [['Daño', danoTot / MAXS.dano], ['Cadencia', a.cadencia / MAXS.cadencia], ['Cargador', a.cargador / MAXS.cargador], ['Recarga', 1 - a.recarga / MAXS.recarga]];
-      return `<div class="arma-ficha ${p.armaEquipada === base.id ? 'equipada' : ''}">
-        <header><b>${esc(base.nombre)}</b><span><small>${esc(TIPOS_ARMA[base.tipo])}</small> ${base.zoom >= 3 ? '<em>MIRILLA x' + base.zoom + '</em>' : ''}</span></header>
-        <p>${esc(base.desc)}</p>
-        <div class="stats">${st.map(([k, v]) => `<div>${k}<i style="--v:${Math.round(Math.min(1, Math.max(0.05, v)) * 100)}%"></i></div>`).join('')}</div>
-        <div class="acciones">${tiene
-          ? (p.armaEquipada === base.id ? '<span class="btn btn-sec" style="pointer-events:none">✔ Equipada</span>' : `<button class="btn btn-principal" data-equipar="${base.id}">Equipar</button>`)
-          : (n < base.nivel ? `<span class="btn btn-sec" style="pointer-events:none">🔒 Nivel ${base.nivel}</span>` : `<button class="btn btn-principal" data-comprar="${base.id}" ${p.voltios < base.precio ? 'disabled' : ''}>Comprar · ${base.precio} ⚡</button>`)}
-        </div>
-        ${tiene ? `<div class="mejoras">${Object.entries(MEJORAS).map(([k, mj]) => {
-          const lv = m[k] || 0; const max = lv >= MEJORA_MAX; const precio = precioMejora(base, lv);
-          return `<button data-mejorar="${base.id}" data-clave="${k}" ${max || p.voltios < precio ? 'disabled style="opacity:.55"' : ''}>
-            <b>${mj.nombre} <span class="puntitos">${'●'.repeat(lv)}${'○'.repeat(MEJORA_MAX - lv)}</span></b>
-            <small>${max ? 'Al máximo' : precio + ' ⚡'}</small></button>`;
-        }).join('')}</div>` : ''}
-      </div>`;
-    }).join('');
+    if (!armaVista || !ARMAS.some((x) => x.id === armaVista)) armaVista = p.armaEquipada;
+    const base = ARMAS.find((x) => x.id === armaVista);
+    const tiene = p.armas.includes(base.id); const fin = tiene ? A.armaFinal(base.id) : base;
+    const equipada = p.armaEquipada === base.id;
+    const m = p.mejoras[base.id] || {};
+    let req;
+    if (equipada) req = ['✔', 'Equipada'];
+    else if (tiene) req = ['✔', 'En tu arsenal'];
+    else if (n < base.nivel) req = ['🔒', `Desbloquea al llegar al nivel ${base.nivel}`];
+    else req = ['🔒', `Disponible por ${base.precio} ⚡`];
+    let accion;
+    if (equipada) accion = volverTaller === 'permisos' ? '<button class="arm-btn" data-listo="1">Usar esta arma ›</button>' : '<span class="arm-btn apagado">Equipada</span>';
+    else if (tiene) accion = `<button class="arm-btn" data-equipar="${base.id}">Equipar</button>`;
+    else if (n < base.nivel) accion = `<span class="arm-btn apagado">🔒 Nivel ${base.nivel}</span>`;
+    else accion = `<button class="arm-btn" data-comprar="${base.id}" ${p.voltios < base.precio ? 'disabled' : ''}>Comprar · ${base.precio} ⚡</button>`;
+    $('#ars-lista').innerHTML = `<div class="arm">
+      <div class="arm-ruta">Arsenal / <b>${esc(TIPOS_ARMA[base.tipo])}</b></div>
+      <div class="arm-escena"><canvas id="arm-render" width="760" height="420"></canvas></div>
+      <div class="arm-lista">${ARMAS.map((x) => {
+        const t = p.armas.includes(x.id);
+        return `<button class="arm-carta ${x.id === base.id ? 'sel' : ''}" data-ver="${x.id}">
+          <canvas data-contorno="${x.id}" width="220" height="120"></canvas>
+          ${p.armaEquipada === x.id ? '<em class="ok">✔</em>' : (t ? '' : '<em>🔒</em>')}<small>${esc(x.nombre)}</small></button>`;
+      }).join('')}</div>
+      <h3 class="arm-nombre">${esc(base.nombre)}</h3>
+      <div class="arm-alias">«${esc(base.alias || '')}» · ${esc(TIPOS_ARMA[base.tipo])}${base.zoom >= 3 ? ` · mirilla x${base.zoom}` : ''}</div>
+      <div class="arm-req"><span>${req[0]}</span><b>${esc(req[1])}</b></div>
+      <p class="arm-desc">${esc(base.desc)}</p>
+      <div class="arm-stats">${barrasStats(base, fin)}</div>
+      <div class="arm-sub">${tiene ? 'Mejoras del taller' : 'Arma no comprada'}</div>
+      <div class="arm-slots">${Object.entries(MEJORAS).map(([k, mj]) => {
+        const lv = m[k] || 0; const max = lv >= MEJORA_MAX; const precio = precioMejora(base, lv);
+        if (!tiene) return `<div class="arm-slot bloq"><i>${ICONOS_MEJORA[k]}</i><small>${mj.nombre}</small><em>🔒</em></div>`;
+        return `<button class="arm-slot" data-mejorar="${base.id}" data-clave="${k}" ${max || p.voltios < precio ? 'disabled' : ''}>
+          <i>${ICONOS_MEJORA[k]}</i><small>${mj.nombre}</small><span class="puntitos">${'●'.repeat(lv)}${'○'.repeat(MEJORA_MAX - lv)}</span>
+          <b>${max ? 'Máx.' : precio + ' ⚡'}</b></button>`;
+      }).join('')}</div>
+      <div class="arm-accion">${accion}</div>
+    </div>`;
+    $$('#ars-lista canvas[data-contorno]').forEach((c) => {
+      const g = c.getContext('2d'); const x = ARMAS.find((y) => y.id === c.dataset.contorno);
+      dibujarArmaVista(g, c.width, c.height, x, { giro: Math.PI / 2, inclina: 0, contorno: true, fondo: '#070D14', grosor: 1.6 });
+    });
+    { const l = $('#ars-lista .arm-lista'), c = $('#ars-lista .arm-carta.sel'); if (l && c) l.scrollLeft = c.offsetLeft - l.clientWidth / 2 + c.clientWidth / 2; }
+    const lienzo = $('#arm-render'); const g = lienzo.getContext('2d'); const t0 = performance.now();
+    const paso = (ahora) => {
+      if (!lienzo.isConnected) return;
+      g.clearRect(0, 0, lienzo.width, lienzo.height);
+      dibujarArmaVista(g, lienzo.width, lienzo.height, base, { t: (ahora - t0) / 1000 });
+      rafTaller = requestAnimationFrame(paso);
+    };
+    rafTaller = requestAnimationFrame(paso);
   } else {
     const c = A.cargasEquipo();
     $('#ars-lista').innerHTML = `
@@ -392,6 +453,8 @@ function pintarTaller() {
 }
 $('#ars-lista').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ver) { armaVista = b.dataset.ver; sfx.click(); pintarTaller(); return; }
+  if (b.dataset.listo) { sfx.click(); ir('permisos'); return; }
   if (b.dataset.equipar) { A.equipar(b.dataset.equipar); sfx.click(); toast('Equipada'); }
   if (b.dataset.comprar) { const r = A.comprarArma(b.dataset.comprar); if (r === 'ok') { sfx.recarga(); toast('¡Nueva arma! Ya la llevas equipada.'); } else toast(r === 'nivel' ? 'Te falta nivel' : 'Te faltan voltios'); }
   if (b.dataset.mejorar) { const r = A.mejorar(b.dataset.mejorar, b.dataset.clave); if (r === 'ok') { sfx.recarga(); toast('¡Mejorada!'); } }

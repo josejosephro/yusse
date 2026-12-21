@@ -1,6 +1,6 @@
 // Funciones de IA (misión del día, entrenador y locutor).
 // Si el servidor tiene Claude conectado, las escribe Claude; si no, el propio juego.
-import { ARMAS, DRONES, ZONAS } from './datos.js?v=3';
+import { ARMAS, DRONES, ZONAS } from './datos.js?v=4';
 
 let estado = null; // { ia: bool }
 

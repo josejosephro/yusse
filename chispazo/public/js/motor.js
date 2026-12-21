@@ -1,10 +1,11 @@
 // CHISPAZO · motor de la partida en solitario.
 // Los drones viven en coordenadas angulares alrededor del jugador (giro, altura, distancia)
 // y se dibujan encima de la imagen de la cámara según hacia dónde apunte el móvil.
-import { DRONES, JEFES, EQUIPO, JUGADOR, ALIAS_DRONES } from './datos.js?v=3';
-import { dibujarOvni } from './ovnis.js?v=3';
-import * as S from './sensores.js?v=3';
-import { sfx, vibrar } from './audio.js?v=3';
+import { DRONES, JEFES, EQUIPO, JUGADOR, ALIAS_DRONES } from './datos.js?v=4';
+import { dibujarOvni } from './ovnis.js?v=4';
+import { dibujarArmaFP } from './arma3d.js?v=4';
+import * as S from './sensores.js?v=4';
+import { sfx, vibrar } from './audio.js?v=4';
 
 const { envolver } = S;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -27,6 +28,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     bateria: mision.objetivo === 'proteger' ? { yaw: 0, pitch: -0.2, dist: 3.2, vida: 300, max: 300 } : null,
     jefe: null, flash: 0, danoFx: 0, avisoVidaBaja: false, avisoMitad: false, avisoBateria: false,
     tiempoLimite: mision.tiempo || 0,
+    retroceso: 0, fogonazo: 0, boca: null, balanceo: { x: 0, y: 0 }, vistaPrev: null,
   };
 
   // ---------- tamaño ----------
@@ -127,8 +129,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
 
   function matar(d, sinPuntos = false) {
     d.vivo = false;
-    chispas(d.yaw, d.pitch, d.dist, d.jefe ? 60 : 22, C.ambar);
-    chispas(d.yaw, d.pitch, d.dist, d.jefe ? 30 : 10, d.base.color);
+    estallar(d);
     sfx.baja();
     if (sinPuntos) return;
     st.bajas++;
@@ -149,6 +150,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     if (st.municion <= 0) { sfx.vacio(); recargar(); return; }
     st.municion--;
     st.cd = 1 / arma.cadencia;
+    st.retroceso = arma.tipo === 'rayo' ? 0.15 : 1; st.fogonazo = 1;
     st.disparos++;
     const disp = arma.dispersion * (st.zoom ? 0.35 : 1);
     const balas = arma.tipo === 'escopeta' ? arma.perdigones : 1;
@@ -250,6 +252,24 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
   }
 
   // ---------- efectos ----------
+  // explosión de un ovni: bola de fuego, onda, trozos de chapa y humo
+  function estallar(d) {
+    const R = radioAng(d);
+    const bolas = d.jefe ? 7 : 1;
+    for (let i = 0; i < bolas; i++) {
+      const off = i === 0 ? [0, 0] : [rnd(-R, R) * 0.9, rnd(-R, R) * 0.6];
+      st.efectos.push({ tipo: 'estallido', yaw: d.yaw + off[0], pitch: d.pitch + off[1], dist: d.dist, R: R * (i === 0 ? 1.1 : rnd(0.5, 0.8)), color: d.base.color, retardo: i * 0.16, vida: 0.6, max: 0.6 });
+    }
+    const trozos = d.jefe ? 40 : 14;
+    for (let i = 0; i < trozos; i++) {
+      const a = rnd(0, Math.PI * 2), v = rnd(0.4, 1.4) * R * 2.2;
+      st.efectos.push({ tipo: 'trozo', yaw: d.yaw, pitch: d.pitch, dist: d.dist, vy: Math.cos(a) * v, vp: Math.sin(a) * v + R * 0.6, g: R * 2.4,
+        rot: rnd(0, 6), vr: rnd(-12, 12), tam: rnd(0.015, 0.045) * (d.base.radio || 0.5), color: Math.random() < 0.45 ? d.base.color : (Math.random() < 0.5 ? '#9AA4B0' : '#5B6470'), vida: rnd(0.7, 1.2), max: 1.2 });
+    }
+    for (let i = 0; i < (d.jefe ? 8 : 3); i++) st.efectos.push({ tipo: 'humo', yaw: d.yaw + rnd(-R, R) * 0.5, pitch: d.pitch + rnd(-R, R) * 0.4, dist: d.dist, R: R * rnd(0.5, 0.9), retardo: 0.1 + i * 0.05, vida: 1.4, max: 1.4 });
+    chispas(d.yaw, d.pitch, d.dist, d.jefe ? 50 : 16, '#FFD27A');
+    st.temblor = Math.max(st.temblor || 0, d.jefe ? 1 : 0.25);
+  }
   function chispas(yaw, pitch, dist, n, color) {
     for (let i = 0; i < n; i++) st.efectos.push({ tipo: 'chispa', yaw, pitch, dist, vy: rnd(-1, 1) * 0.6 / dist, vp: rnd(-0.6, 1) * 0.6 / dist, vida: rnd(0.3, 0.7), max: 0.7, color });
   }
@@ -358,7 +378,15 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
     st.cohetes = st.cohetes.filter((c) => !c.fin);
 
     // efectos
-    for (const e of st.efectos) { e.vida -= dt; if (e.tipo === 'chispa') { e.yaw += e.vy * dt; e.pitch += e.vp * dt; e.vp -= 0.25 / e.dist * dt; } }
+    for (const e of st.efectos) {
+      if (e.retardo > 0) { e.retardo -= dt; continue; }
+      e.vida -= dt;
+      if (e.tipo === 'chispa') { e.yaw += e.vy * dt; e.pitch += e.vp * dt; e.vp -= 0.25 / e.dist * dt; }
+      else if (e.tipo === 'trozo') { e.yaw += e.vy * dt; e.pitch += e.vp * dt; e.vp -= e.g * dt; e.rot += e.vr * dt; }
+      else if (e.tipo === 'humo') e.pitch += 0.02 * dt;
+    }
+    st.retroceso = Math.max(0, st.retroceso - dt * 7); st.fogonazo = Math.max(0, st.fogonazo - dt * 16);
+    st.temblor = Math.max(0, (st.temblor || 0) - dt * 2.5);
     st.efectos = st.efectos.filter((e) => e.vida > 0);
     for (const tx of st.textos) { tx.vida -= dt * 0.9; tx.pitch += 0.05 * dt; }
     st.textos = st.textos.filter((t) => t.vida > 0);
@@ -493,7 +521,9 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
 
   function dibujar() {
     const v = S.getVista(); const z = st.zoomF;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    if (st.temblor > 0) { const a = st.temblor * 7; ctx.translate(rnd(-a, a), rnd(-a, a)); }
     if (conFondo) dibujarFondo(v, z);
 
     if (st.bateria) { if (!dibujarBateria(v, z)) flechaFuera(st.bateria.yaw, st.bateria.pitch, v, z, C.lima); }
@@ -541,6 +571,28 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
         g.addColorStop(0, `rgba(255,255,255,${1 - k})`); g.addColorStop(0.4, `rgba(255,176,32,${0.9 * (1 - k)})`); g.addColorStop(1, 'rgba(255,46,136,0)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, Math.PI * 2); ctx.fill();
+      } else if (e.tipo === 'estallido') {
+        if (e.retardo > 0) continue;
+        const p = proyectar(e.yaw, e.pitch, v, z); const k = 1 - e.vida / e.max; const R = e.R * p.p;
+        if (k < 0.12) { ctx.fillStyle = `rgba(255,255,255,${1 - k / 0.12})`; ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.8, 0, Math.PI * 2); ctx.fill(); }
+        const rb = R * (0.7 + 1.5 * Math.sqrt(k));
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rb);
+        g.addColorStop(0, `rgba(255,255,230,${1 - k})`); g.addColorStop(0.25, `rgba(255,214,110,${0.95 * (1 - k)})`);
+        g.addColorStop(0.55, `rgba(255,120,40,${0.8 * (1 - k)})`); g.addColorStop(0.8, e.color + Math.round(160 * (1 - k)).toString(16).padStart(2, '0')); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rb, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(255,236,190,${0.8 * (1 - k)})`; ctx.lineWidth = Math.max(1, 6 * (1 - k));
+        ctx.beginPath(); ctx.arc(p.x, p.y, R * (0.6 + 3.2 * k), 0, Math.PI * 2); ctx.stroke();
+      } else if (e.tipo === 'trozo') {
+        const p = proyectar(e.yaw, e.pitch, v, z); const t = Math.max(2, e.tam * p.p);
+        ctx.save(); ctx.globalAlpha = Math.min(1, e.vida / 0.3); ctx.translate(p.x, p.y); ctx.rotate(e.rot); ctx.fillStyle = e.color;
+        ctx.beginPath(); ctx.moveTo(-t, -t * 0.6); ctx.lineTo(t, -t * 0.2); ctx.lineTo(t * 0.3, t * 0.7); ctx.lineTo(-t * 0.8, t * 0.4); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else if (e.tipo === 'humo') {
+        if (e.retardo > 0) continue;
+        const p = proyectar(e.yaw, e.pitch, v, z); const k = 1 - e.vida / e.max; const R = e.R * p.p * (0.6 + 1.4 * k);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+        g.addColorStop(0, `rgba(60,66,74,${0.45 * (1 - k)})`); g.addColorStop(1, 'rgba(60,66,74,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, Math.PI * 2); ctx.fill();
       } else if (e.tipo === 'arco') {
         const a = proyectar(e.a.yaw, e.a.pitch, v, z), b = proyectar(e.b.yaw, e.b.pitch, v, z);
         ctx.strokeStyle = C.lima; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.x, a.y);
@@ -549,7 +601,7 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       }
     }
     // trazos de disparo
-    const boca = { x: W * 0.62, y: H + 10 };
+    const boca = st.zoomF > 1.05 || !st.boca ? { x: W * 0.62, y: H + 10 } : st.boca;
     for (const tr of st.trazos) {
       const p = proyectar(tr.yaw, tr.pitch, v, z);
       ctx.strokeStyle = arma.tipo === 'rayo' ? C.lima : C.ambar; ctx.lineWidth = arma.tipo === 'rayo' ? 4 : 2.5;
@@ -564,6 +616,17 @@ export function crearJuego({ canvas, mision, arma, cargas, blindaje = 0, ajustes
       ctx.fillStyle = tx.color; ctx.fillText(tx.txt, p.x, p.y); ctx.globalAlpha = 1;
     }
 
+    // arma en primera persona
+    if (st.zoomF < 1.05) {
+      const pv = st.vistaPrev || v;
+      const dyaw = envolver(v.yaw - pv.yaw), dp = v.pitch - pv.pitch; st.vistaPrev = { yaw: v.yaw, pitch: v.pitch };
+      st.balanceo.x += (Math.max(-2.5, Math.min(2.5, dyaw * 60)) - st.balanceo.x) * 0.15;
+      st.balanceo.y += (Math.max(-2, Math.min(2, -dp * 50)) - st.balanceo.y) * 0.15;
+      st.boca = dibujarArmaFP(ctx, W, H, arma, {
+        t: st.t, retroceso: st.retroceso, fogonazo: st.fogonazo, balanceo: st.balanceo, zurdo: !!ajustes.zurdo,
+        recarga: st.recargando > 0 ? 1 - st.recargando / arma.recarga : -1,
+      });
+    }
     // mirilla
     if (st.zoomF > 1.05) {
       const k = Math.min(1, (st.zoomF - 1) / Math.max(0.1, arma.zoom - 1));

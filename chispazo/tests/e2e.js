@@ -74,6 +74,8 @@ async function bot(page, segundos) {
   }
   // Taller
   await page.evaluate(() => window.__chispazo.ir('arsenal'));
+  await page.click('[data-ver="zumbido"]');
+  await page.screenshot({ path: `${OUT}/10b-taller-zumbido.png` });
   await page.click('[data-comprar="zumbido"]');
   await page.click('[data-mejorar="zumbido"][data-clave="dano"]');
   await page.screenshot({ path: `${OUT}/10-taller.png` });

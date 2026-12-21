@@ -1,6 +1,6 @@
 // Perfil, ajustes y récords guardados en el propio móvil.
 import { ARMAS, MEJORAS, MEJORA_MAX, precioMejora, EQUIPO, MOCHILA_MAX, PRECIO_MOCHILA,
-  BLINDAJE_MAX, PRECIO_BLINDAJE, nivelDesdeXp, MISIONES } from './datos.js?v=3';
+  BLINDAJE_MAX, PRECIO_BLINDAJE, nivelDesdeXp, MISIONES } from './datos.js?v=4';
 
 const CLAVE = 'chispazo.v1';
 
